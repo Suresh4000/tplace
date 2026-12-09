@@ -1,57 +1,50 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
-import catalog from "../catalog-samples.json";
-import { publicDatabase } from "../lib/supabase";
+import { loadCatalogCategories, loadCatalogProducts } from "../lib/catalog";
+import { CatalogCards, CatalogHeader } from "./catalog-view";
 
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
-  const client = publicDatabase();
-  if (!client && process.env.NODE_ENV === "production" && process.env.TPLACE_SAMPLE_CATALOG !== "true") {
-    notFound();
-  }
-  const live = client && await client.from("products").select("slug,name,summary").eq("status", "published").order("name");
-  if (live?.error) throw new Error("Could not load the catalog.");
+  const [categories, { products, isSample }, featured] = await Promise.all([
+    loadCatalogCategories(),
+    loadCatalogProducts({ limit: 6, featured: false }),
+    loadCatalogProducts({ limit: 3, featured: true }),
+  ]);
 
   return (
     <main className="mx-auto max-w-6xl px-5 py-6 sm:px-8">
-      <header className="mb-8 flex items-center justify-between">
-        <span className="text-3xl font-bold tracking-tight">tplace</span>
-        <Link href="#catalog" className="font-semibold underline underline-offset-4">Explore</Link>
-      </header>
+      <CatalogHeader />
       <section className="rounded-3xl bg-accent px-7 py-12 sm:px-12 sm:py-20">
         <h1 className="max-w-3xl text-5xl leading-none font-bold tracking-tight sm:text-7xl">
           Build something good.
         </h1>
         <p className="mt-5 text-lg">Design files, templates and graphics for your next project.</p>
-        <Link href="#catalog" className="mt-7 inline-block rounded-lg bg-ink px-5 py-3 font-semibold text-white">
-          Explore assets
-        </Link>
+        <Link href="/explore" className="action mt-7 inline-block px-5 py-3">Explore assets</Link>
       </section>
-      <section id="catalog" aria-labelledby="catalog-heading" className="py-10">
-        <h2 id="catalog-heading" className="mb-2 text-3xl font-bold">Explore assets</h2>
-        {!live && <p className="mb-6 text-ink/75">Sample catalog</p>}
-        {live?.data?.length === 0 && <p className="mb-6 text-ink/75">No products have been published yet.</p>}
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {live ? live.data?.map(product => (
-            <li key={product.slug} className="rounded-2xl border border-ink/10 bg-white p-5">
-              <h3 className="text-lg font-bold"><Link href={`/products/${product.slug}`} className="underline">{product.name}</Link></h3>
-              <p className="mt-2 text-sm leading-relaxed">{product.summary}</p>
+      {featured.products.length > 0 && <section aria-labelledby="featured-heading" className="pt-10">
+        <h2 id="featured-heading" className="mb-4 text-3xl font-bold">{isSample ? "Featured sample products" : "Featured products"}</h2>
+        <CatalogCards products={featured.products} categories={categories} isSample={featured.isSample} />
+      </section>}
+      <section id="categories" aria-labelledby="categories-heading" className="scroll-mt-6 pt-10">
+        <h2 id="categories-heading" className="mb-4 text-3xl font-bold">Browse by category</h2>
+        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {categories.map(category => (
+            <li key={category.id}>
+              <Link href={`/categories/${category.slug}`} className="flex h-full items-center justify-between gap-4 rounded-xl border border-ink/10 bg-white px-5 py-4 font-semibold hover:border-ink/50">
+                {category.name}<span aria-hidden="true">→</span>
+              </Link>
             </li>
-          )) : catalog.categories.map((category) => {
-            const product = catalog.products.find((item) => item.category === category.slug);
-            if (!product) return null;
-
-            return (
-              <li key={category.slug} className="rounded-2xl border border-ink/10 bg-white p-5">
-                <p className="text-sm text-ink/75">{category.name}</p>
-                <h3 className="mt-2 text-lg font-bold">{product.name}</h3>
-                <p className="mt-2 text-sm leading-relaxed">{product.description}</p>
-              </li>
-            );
-          })}
+          ))}
         </ul>
       </section>
+      {(products.length > 0 || featured.products.length === 0) && <section id="catalog" aria-labelledby="catalog-heading" className="py-10">
+        <div className="mb-4 flex flex-wrap items-baseline justify-between gap-3">
+          <h2 id="catalog-heading" className="text-3xl font-bold">{isSample ? "Sample catalog" : "Browse products"}</h2>
+          <Link href="/explore" className="text-sm font-semibold underline underline-offset-4">View all assets</Link>
+        </div>
+        {products.length ? <CatalogCards products={products} categories={categories} isSample={isSample} />
+          : <p>No products have been published yet.</p>}
+      </section>}
     </main>
   );
 }

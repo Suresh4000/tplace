@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { after } from "next/server";
 import { z } from "zod";
 import { notifyNewEnquiry } from "../lib/enquiry-email";
+import { productDetailsSchema } from "../lib/product-details";
 import { authDatabase, isAdmin, privateDatabase } from "../lib/supabase";
 
 export async function login(form: FormData) {
@@ -103,6 +104,17 @@ export async function updateProductPreview(form: FormData) {
   if (!id.success || !preview.success || !client) redirect("/admin?error=preview");
   const { error } = await client.from("products").update({ preview_url: preview.data }).eq("id", id.data);
   redirect(error ? "/admin?error=preview" : "/admin");
+}
+
+export async function updateProductDetails(form: FormData) {
+  if (!(await isAdmin(true))) redirect("/admin/login");
+  const id = z.uuid().safeParse(form.get("id"));
+  const details = productDetailsSchema.safeParse({ ...Object.fromEntries(form), featured: form.has("featured") });
+  const client = privateDatabase();
+  if (!id.success || !details.success || !client) redirect("/admin?error=details");
+  const { data, error } = await client.from("products").update(details.data)
+    .eq("id", id.data).select("id").maybeSingle();
+  redirect(error || !data ? "/admin?error=details" : "/admin?saved=product");
 }
 
 export async function publishProduct(form: FormData) {

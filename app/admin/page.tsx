@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { isAdmin, privateDatabase } from "../../lib/supabase";
 import { createProduct, logout, publishProduct, updateEnquiry, updateProductPreview } from "../actions";
 import { ScreenshotUpload } from "./screenshot-upload";
+import { ProductDetailsForm } from "./product-details-form";
 
 export const dynamic = "force-dynamic";
 
@@ -11,17 +12,18 @@ const actionErrors: Record<string, string> = {
   update: "Could not update the enquiry.",
   preview: "Could not save the preview. Enter a valid HTTPS URL or leave the field blank.",
   product: "Could not save the product. Check the fields, use a unique slug, and provide an HTTPS URL for any preview.",
+  details: "Could not save the product details. Check the field lengths, list entries, price, and currency code.",
 };
 
-export default async function Admin({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
+export default async function Admin({ searchParams }: { searchParams: Promise<{ error?: string; saved?: string }> }) {
   if (!(await isAdmin())) redirect("/admin/login");
   const client = privateDatabase();
-  const { error: actionError } = await searchParams;
+  const { error: actionError, saved } = await searchParams;
   if (!client) return <main className="p-8">Admin database access is not configured.</main>;
 
   const [categories, products, enquiries] = await Promise.all([
     client.from("categories").select("id,name").order("name"),
-    client.from("products").select("id,name,slug,status,preview_url,screenshots:product_screenshots(id,alt_text)").order("name"),
+    client.from("products").select("id,name,slug,status,preview_url,category_id,summary,description,author,version,technologies,included_files,features,supported_formats,license_info,price_amount,price_currency,featured,screenshots:product_screenshots(id,alt_text)").order("name"),
     client.from("enquiries").select("id,name,email,company,message,status,created_at,product:products(name)").order("created_at", { ascending: false }).limit(50),
   ]);
 
@@ -32,6 +34,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
         <form action={logout}><button className="action">Sign out</button></form>
       </header>
       {actionError && Object.hasOwn(actionErrors, actionError) && <p role="alert">{actionErrors[actionError]}</p>}
+      {saved === "product" && <p role="status">Product details saved.</p>}
       <section className="grid gap-4 rounded-2xl bg-white p-6">
         <h2 className="text-2xl font-bold">Products</h2>
         {categories.error || products.error ? <p role="alert">Could not load the catalog.</p> : <>
@@ -45,11 +48,12 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
           </form>
           <ul className="grid gap-2">
             {products.data.map(product => <li key={product.id} className="flex flex-wrap items-center justify-between gap-3 border-t border-ink/10 pt-3">
-              <span>{product.name} · {product.status}</span>
+              <span>{product.name} · {product.status}{product.featured && " · Featured"}</span>
               {product.status === "published" && <Link className="underline" href={`/products/${product.slug}`}>View product</Link>}
               {product.status === "draft" && <form action={publishProduct}>
                 <input type="hidden" name="id" value={product.id} /><button className="action">Publish</button>
               </form>}
+              <ProductDetailsForm product={product} categories={categories.data} />
               <form action={updateProductPreview} className="flex w-full flex-wrap items-end gap-3">
                 <input type="hidden" name="id" value={product.id} />
                 <label className="min-w-52 flex-1">Preview URL for {product.name}
