@@ -1,0 +1,36 @@
+// tplace Phase 2 layout draft for Figma's $fig builder runtime.
+// Run inside use_figma when write access is available.
+// Artwork and prices are illustrative. Prototype links still need to be wired.
+const color=h=>[{type:'SOLID',color:{r:parseInt(h.slice(0,2),16)/255,g:parseInt(h.slice(2,4),16)/255,b:parseInt(h.slice(4,6),16)/255}}];
+const ink='171C18', muted='536258', paper='F4F5EF', white='FFFFFF', green='D7F797';
+const txt=(characters,fontSize=16,bold=false,c=ink)=>$fig.text({characters,fontSize,fontName:{family:'Inter',style:bold?'Bold':'Regular'},fills:color(c)});
+const box=(name,children,{dir='VERTICAL',gap=16,pad=0,w,bg,rad=0,x,y}={})=>$fig.autoLayout({name,layoutMode:dir,itemSpacing:gap,paddingTop:pad,paddingBottom:pad,paddingLeft:pad,paddingRight:pad,cornerRadius:rad,fills:bg?color(bg):[],...(w?{width:w,layoutSizingHorizontal:'FIXED'}:{}),...(x!==undefined?{x,y}:{})},children);
+const row=(name,children,gap=16)=>box(name,children,{dir:'HORIZONTAL',gap});
+const button=(label,primary=true)=>box(label,[txt(label,14,true,primary?white:ink)],{bg:primary?ink:green,pad:13,rad:8});
+const header=mobile=>box('Navigation',[txt('tplace',28,true),txt(mobile?'Explore':'Explore     Categories     Contact',14,true)],{dir:'HORIZONTAL',gap:mobile?140:610,pad:18,bg:white,rad:12});
+const productNames=['Studio Portfolio Kit','Launchpad Landing Kit','Fieldwork Studio','Everyday Interface Icons'];
+const categories=['Figma Design Files','Code Templates','WordPress Templates','Images & Graphics'];
+const prices=['Enquire for pricing','₹2,400','Enquire for pricing','₹900'];
+const motifs=['E8D9F9','D6EEA9','D8E8FC','F5D7C2'];
+const art=(i,w)=>box('Placeholder artwork',[txt(categories[i],12,true),txt(['Studio','Launchpad','Fieldwork','Everyday'][i],w>350?48:25,true)],{gap:46,pad:22,bg:motifs[i],rad:10,w});
+const card=i=>box(productNames[i],[art(i,206),txt(categories[i],12,false,muted),txt(productNames[i],15,true),txt(prices[i],14)],{pad:12,bg:white,rad:12,gap:10});
+const screen=(name,children,x,y,mobile=false)=>box(name,children,{x,y,w:mobile?390:1050,pad:mobile?20:40,gap:24,bg:paper});
+const field=(label,hint,w=310)=>box(label,[txt(label,13,true),box('Input',[txt(hint,14,false,muted)],{w,pad:13,bg:paper,rad:7})],{gap:7});
+const hero=(mobile)=>box('Hero',[txt(mobile?'Build something\ngood.':'Build something good.',mobile?39:65,true),txt(mobile?'Design files, templates and graphics\nfor your next project.':'Design files, templates and graphics for your next project.',mobile?15:19),button('Explore assets')],{w:mobile?350:970,bg:green,pad:mobile?22:36,rad:18,gap:20});
+const home=screen('Home · Desktop',[header(false),hero(false),txt('Featured assets',28,true),row('Featured products',productNames.map((_,i)=>card(i))),txt('Browse by category',24,true),row('Categories',categories.map(c=>button(c,false)))],0,0);
+const explore=screen('Explore · Desktop',[header(false),txt('Explore assets',48,true),field('Search assets','Search by name or technology',460),row('Filter categories',['All assets',...categories].map(c=>button(c,false)),9),row('Catalog results',productNames.map((_,i)=>card(i)))],1110,0);
+const category=screen('Category · Desktop',[header(false),txt('Figma Design Files',48,true),txt('Browse editable UI kits and design files.',16),card(0)],2220,0);
+const details=(mobile)=>{const info=box('Product information',[txt('Figma Design Files',13,true,muted),txt(mobile?'Studio Portfolio Kit':'Studio Portfolio\nKit',mobile?29:42,true),txt('A responsive portfolio UI kit\nfor independent studios and designers.',15),txt('Includes editable Figma components',14),txt('Enquire for pricing',16,true),row('Product actions',[button('Send enquiry'),button('Live preview',false)],10)],{pad:mobile?14:22,bg:white,rad:14});return mobile?[art(0,350),info]:[row('Gallery and product information',[art(0,508),info],26),txt('What’s included',24,true),txt('Homepage · Project listing · Project detail · Contact · Reusable components',16)];};
+const detail=screen('Product details · Desktop',[header(false),...details(false)],0,790);
+const preview=screen('Live preview · Desktop',[header(false),txt('Studio Portfolio Kit',42,true),art(0,970),button('Back to product')],1110,790);
+const form=mobile=>box('Enquiry form',[txt('Send an enquiry',mobile?27:37,true),txt('Studio Portfolio Kit',15,true,muted),field('Your name','Full name'),field('Email','you@example.com'),field('Company (optional)','Company name'),field('Message','Tell us what you need'),button('Submit enquiry')],{pad:mobile?16:26,bg:white,rad:14});
+const enquiry=screen('Enquiry · Desktop',[header(false),form(false)],2220,790);
+const success=screen('Enquiry confirmation · Desktop',[header(false),box('Confirmation',[txt('Enquiry sent',42,true),txt('We’ll reply to the email address you provided.'),button('Back to product')],{bg:green,pad:32,rad:16})],3330,790);
+const admin=(title,body,x)=>screen(title,[box('Admin navigation',[txt('tplace',28,true),txt('Products     Categories     Enquiries',15,true)],{dir:'HORIZONTAL',gap:110,pad:18,bg:white,rad:12}),...body],x,1600);
+const editor=admin('Admin · Product editor',[txt('Edit product',40,true),row('Product state',[txt('Draft',15,true),button('Publish product')]),row('Product fields',[box('Content',[field('Product name','Studio Portfolio Kit'),field('Category','Figma Design Files'),field('Pricing','Enquire for pricing')],{pad:20,bg:white,rad:12}),box('Assets',[field('Screenshots','Upload screenshots'),field('Live preview URL','https://'),field('License','Select a license')],{pad:20,bg:white,rad:12})]),button('Save draft',false)],0);
+const inbox=admin('Admin · Enquiry inbox',[txt('Enquiries',40,true),row('Inbox filters',[field('Search','Search by product or email'),field('Status','All statuses')]),box('Enquiry list',[txt('Customer                           Product                                     Status',14,true),txt('Avery Patel                       Studio Portfolio Kit                New',16),txt('Robin Shah                       Launchpad Landing Kit           Contacted',16)],{pad:24,bg:white,rad:12,w:970}),box('Enquiry details',[txt('Avery Patel · Studio Portfolio Kit',21,true),txt('I’m interested in using the kit for a studio website.'),field('Internal note','Add a note'),row('Enquiry actions',[button('Mark contacted'),button('Save note',false)])],{pad:24,bg:white,rad:12})],1110);
+const mobileHome=screen('Home · Mobile',[header(true),hero(true),txt('Featured assets',23,true),card(0),card(1),txt('Browse by category',23,true),...categories.map(c=>button(c,false))],3330,0,true);
+const mobileDetail=screen('Product details · Mobile',[header(true),...details(true)],3780,0,true);
+const mobileForm=screen('Enquiry · Mobile',[header(true),form(true)],4230,0,true);
+await $fig.done();
+return [home,explore,category,detail,preview,enquiry,success,editor,inbox,mobileHome,mobileDetail,mobileForm].map(p=>({id:p.node.id,name:p.node.name,width:p.node.width,height:p.node.height}));

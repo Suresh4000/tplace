@@ -1,0 +1,12 @@
+@import "tailwindcss";
+
+@theme {
+  --color-paper: #f4f5ef;
+  --color-ink: #171c18;
+  --color-accent: #d7f797;
+}
+
+@layer components {
+  .field { @apply mt-1 block w-full rounded-lg border border-ink/20 bg-paper px-3 py-2; }
+  .action { @apply rounded-lg bg-ink px-4 py-2 font-semibold text-white disabled:opacity-60; }
+}
