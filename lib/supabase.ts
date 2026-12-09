@@ -1,0 +1,46 @@
+import { createServerClient } from "@supabase/ssr";
+import { createClient } from "@supabase/supabase-js";
+import { cookies } from "next/headers";
+
+export function publicDatabase() {
+  const url = process.env.SUPABASE_URL;
+  const key = process.env.SUPABASE_PUBLISHABLE_KEY;
+  return url && key ? createClient(url, key, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  }) : null;
+}
+
+export function privateDatabase() {
+  const url = process.env.SUPABASE_URL;
+  const key = process.env.SUPABASE_SECRET_KEY;
+  return url && key ? createClient(url, key, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  }) : null;
+}
+
+export async function authDatabase(canWriteCookies = false) {
+  const url = process.env.SUPABASE_URL;
+  const key = process.env.SUPABASE_PUBLISHABLE_KEY;
+  if (!url || !key) return null;
+
+  const jar = await cookies();
+  return createServerClient(url, key, {
+    cookies: {
+      getAll: () => jar.getAll(),
+      setAll: (items) => {
+        if (!canWriteCookies) return;
+        for (const { name, value, options } of items) jar.set(name, value, options);
+      },
+    },
+  });
+}
+
+export async function isAdmin(canWriteCookies = false) {
+  const email = process.env.TPLACE_ADMIN_EMAIL?.trim().toLowerCase();
+  const client = await authDatabase(canWriteCookies);
+  if (!client || !email) return false;
+
+  const { data, error } = await client.auth.getUser();
+  return !error && Boolean(data.user?.email_confirmed_at) &&
+    data.user?.email?.toLowerCase() === email;
+}

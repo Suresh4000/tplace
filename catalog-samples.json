@@ -1,0 +1,144 @@
+{
+  "brand": "tplace",
+  "sampleCatalog": true,
+  "categories": [
+    {
+      "name": "Figma Design Files",
+      "slug": "figma-design-files"
+    },
+    {
+      "name": "Code Templates",
+      "slug": "code-templates"
+    },
+    {
+      "name": "WordPress Templates",
+      "slug": "wordpress-templates"
+    },
+    {
+      "name": "Images & Graphics",
+      "slug": "images-and-graphics"
+    }
+  ],
+  "products": [
+    {
+      "name": "Studio Portfolio Kit",
+      "slug": "studio-portfolio-kit",
+      "category": "figma-design-files",
+      "description": "A responsive portfolio UI kit for independent studios and designers.",
+      "included": [
+        "Homepage",
+        "Project listing",
+        "Project details",
+        "Contact page",
+        "Reusable components"
+      ],
+      "technologies": [
+        "Figma"
+      ],
+      "formats": [
+        "Figma"
+      ],
+      "pricingMode": "enquiry",
+      "examplePrice": null,
+      "screenshots": [],
+      "previewUrl": null,
+      "license": null,
+      "version": "1.0.0",
+      "author": "tplace",
+      "featured": true,
+      "status": "draft"
+    },
+    {
+      "name": "Launchpad Landing Kit",
+      "slug": "launchpad-landing-kit",
+      "category": "code-templates",
+      "description": "A landing page starter for a SaaS product or waitlist.",
+      "included": [
+        "Hero",
+        "Feature grid",
+        "Pricing section",
+        "FAQ",
+        "Responsive navigation"
+      ],
+      "technologies": [
+        "Next.js",
+        "React",
+        "TypeScript",
+        "Tailwind CSS"
+      ],
+      "formats": [
+        "Source ZIP"
+      ],
+      "pricingMode": "listed",
+      "examplePrice": {
+        "amount": 2400,
+        "currency": "INR"
+      },
+      "screenshots": [],
+      "previewUrl": null,
+      "license": null,
+      "version": "1.0.0",
+      "author": "tplace",
+      "featured": false,
+      "status": "draft"
+    },
+    {
+      "name": "Fieldwork Studio",
+      "slug": "fieldwork-studio",
+      "category": "wordpress-templates",
+      "description": "A block-based website template for a small service business.",
+      "included": [
+        "Homepage",
+        "Services page",
+        "About page",
+        "Contact page",
+        "Reusable block patterns"
+      ],
+      "technologies": [
+        "WordPress",
+        "Gutenberg"
+      ],
+      "formats": [
+        "Block theme ZIP"
+      ],
+      "pricingMode": "enquiry",
+      "examplePrice": null,
+      "screenshots": [],
+      "previewUrl": null,
+      "license": null,
+      "version": "1.0.0",
+      "author": "tplace",
+      "featured": false,
+      "status": "draft"
+    },
+    {
+      "name": "Everyday Interface Icons",
+      "slug": "everyday-interface-icons",
+      "category": "images-and-graphics",
+      "description": "A consistent outline icon set for websites and dashboard interfaces.",
+      "included": [
+        "Navigation icons",
+        "Action icons",
+        "Status icons",
+        "Editable vectors"
+      ],
+      "technologies": [],
+      "formats": [
+        "SVG",
+        "PNG"
+      ],
+      "pricingMode": "listed",
+      "examplePrice": {
+        "amount": 900,
+        "currency": "INR"
+      },
+      "screenshots": [],
+      "previewUrl": null,
+      "license": null,
+      "version": "1.0.0",
+      "author": "tplace",
+      "featured": false,
+      "status": "draft"
+    }
+  ]
+}
