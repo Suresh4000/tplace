@@ -6,7 +6,7 @@ import { productPriceLabel } from "../../../lib/product-details";
 import { publicMetadata } from "../../../lib/site";
 import { publicDatabase } from "../../../lib/supabase";
 import { EnquiryForm } from "../../enquiry-form";
-import { StorefrontFooter, StorefrontHeader } from "../../storefront-shell";
+import { MarketHeader, StorefrontFooter } from "../../storefront-shell";
 
 export const dynamic = "force-dynamic";
 
@@ -52,50 +52,60 @@ export default async function Product({ params }: ProductPageProps) {
   const detailLists = details.filter(section => section.items.length > 0);
 
   return (
-    <>
-      <main className="mx-auto max-w-6xl px-5 py-6 sm:px-8">
-        <StorefrontHeader />
-        <article className="mx-auto grid max-w-2xl gap-6 pb-10">
-          <Link href="/explore" className="underline">Back to catalog</Link>
-          {category && <Link href={`/categories/${category.slug}`} className="justify-self-start text-sm font-semibold underline underline-offset-4">{category.name}</Link>}
-          <h1 className="text-4xl font-bold">{product.name}</h1>
-          <p className="whitespace-pre-wrap">{product.summary}</p>
-          <dl className="flex flex-wrap gap-x-8 gap-y-3 rounded-xl border border-ink/10 bg-white p-4">
-            <div><dt className="text-sm text-ink/70">Author</dt><dd className="font-semibold">{product.author}</dd></div>
-            {product.version && <div><dt className="text-sm text-ink/70">Version</dt><dd className="font-semibold">{product.version}</dd></div>}
-            <div><dt className="text-sm text-ink/70">Price</dt><dd className="font-semibold">{productPriceLabel(product.price_amount, product.price_currency)}</dd></div>
-          </dl>
-          {product.preview_url && (
-            <a href={product.preview_url} className="action justify-self-start" target="_blank" rel="noopener noreferrer">
-              Open live preview (new tab)
-            </a>
-          )}
-          {screenshots.data.length > 0 && <section aria-label="Product screenshots" className="grid gap-4">
-            {screenshots.data.map(screenshot => (
-              <img key={screenshot.id} src={`/screenshots/${screenshot.id}`} alt={screenshot.alt_text}
-                loading="lazy" className="w-full rounded-xl border border-ink/10 bg-white" />
-            ))}
-          </section>}
-          {product.description && <section className="grid gap-2">
-            <h2 className="text-2xl font-bold">About this product</h2>
-            <p className="whitespace-pre-wrap leading-relaxed">{product.description}</p>
-          </section>}
-          {detailLists.length > 0 && <div className="grid gap-4 sm:grid-cols-2">
-            {detailLists.map(section => <section key={section.title} className="rounded-xl border border-ink/10 bg-white p-4">
-              <h2 className="mb-2 text-lg font-bold">{section.title}</h2>
-              <ul className="list-inside list-disc space-y-1">
-                {section.items.map((item, index) => <li key={index}>{item}</li>)}
-              </ul>
-            </section>)}
-          </div>}
-          {product.license_info && <section className="grid gap-2">
-            <h2 className="text-xl font-bold">License information</h2>
-            <p className="whitespace-pre-wrap">{product.license_info}</p>
-          </section>}
-          <EnquiryForm slug={product.slug} />
+    <div className="market">
+      <MarketHeader categories={categories} />
+      <main className="market-width market-browse">
+        <p className="market-breadcrumb"><Link href="/">Home</Link> / <Link href="/explore">Explore</Link>
+          {category && <> / <Link href={`/categories/${category.slug}`}>{category.name}</Link></>}
+        </p>
+        <article>
+          <header className="market-product-title">
+            <h1>{product.name}</h1>
+            <p className="market-muted">By {product.author}</p>
+          </header>
+          <div className="market-product-grid">
+            <aside className="market-panel market-product-aside" aria-label="Pricing and product actions">
+              <p className="market-label">Pricing</p>
+              <p className="market-price">{productPriceLabel(product.price_amount, product.price_currency)}</p>
+              <a href="#enquiry" className="market-button">Send an enquiry</a>
+              {product.preview_url && <a href={product.preview_url} className="market-outline" target="_blank" rel="noopener noreferrer"
+                aria-label="Live preview (opens in new tab)">Live preview ↗</a>}
+              <dl>
+                {category && <div><dt>Category</dt><dd>{category.name}</dd></div>}
+                {product.version && <div><dt>Version</dt><dd>{product.version}</dd></div>}
+                {product.supported_formats.length > 0 && <div><dt>Formats</dt><dd>{product.supported_formats.join(", ")}</dd></div>}
+              </dl>
+            </aside>
+            <div className="market-product-body">
+              {screenshots.data.length > 0 && <section aria-label="Product screenshots" className="market-gallery">
+                {screenshots.data.map((screenshot, index) => (
+                  <img key={screenshot.id} src={`/screenshots/${screenshot.id}`} alt={screenshot.alt_text}
+                    loading={index === 0 ? "eager" : "lazy"} />
+                ))}
+              </section>}
+              <section className="market-panel grid gap-3">
+                <h2>About this product</h2>
+                <p className="whitespace-pre-wrap leading-relaxed">{product.summary}</p>
+                {product.description && product.description !== product.summary && <p className="whitespace-pre-wrap leading-relaxed">{product.description}</p>}
+              </section>
+              {detailLists.length > 0 && <div className="grid gap-4 sm:grid-cols-2">
+                {detailLists.map(section => <section key={section.title} className="market-panel">
+                  <h2 className="mb-2 text-lg font-bold">{section.title}</h2>
+                  <ul className="list-inside list-disc space-y-1">
+                    {section.items.map((item, index) => <li key={index}>{item}</li>)}
+                  </ul>
+                </section>)}
+              </div>}
+              {product.license_info && <section className="market-panel grid gap-2">
+                <h2 className="text-xl font-bold">License information</h2>
+                <p className="whitespace-pre-wrap">{product.license_info}</p>
+              </section>}
+              <section id="enquiry" className="market-enquiry"><EnquiryForm slug={product.slug} /></section>
+            </div>
+          </div>
         </article>
       </main>
       <StorefrontFooter />
-    </>
+    </div>
   );
 }

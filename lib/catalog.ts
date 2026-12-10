@@ -8,6 +8,8 @@ export type CatalogProduct = {
   slug: string;
   name: string;
   summary: string;
+  author: string;
+  preview_url: string | null;
   category_id: string;
   price_amount: number | null;
   price_currency: string | null;
@@ -59,6 +61,7 @@ export async function loadCatalogProducts({
     return {
       products: filtered.slice(start, start + limit).map(product => ({
         slug: product.slug, name: product.name, summary: product.description,
+        author: product.author, preview_url: product.previewUrl,
         category_id: product.category, screenshot: null,
         price_amount: product.examplePrice?.amount ?? null,
         price_currency: product.examplePrice?.currency ?? null,
@@ -69,7 +72,7 @@ export async function loadCatalogProducts({
   }
 
   let request = client.from("products")
-    .select("slug,name,summary,category_id,price_amount,price_currency,product_screenshots(id,alt_text)", { count: "exact" })
+    .select("slug,name,summary,author,preview_url,category_id,price_amount,price_currency,product_screenshots(id,alt_text)", { count: "exact" })
     .eq("status", "published");
   if (categoryId) request = request.eq("category_id", categoryId);
   if (featured !== undefined) request = request.eq("featured", featured);

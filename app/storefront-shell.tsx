@@ -1,6 +1,25 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import type { CatalogCategory } from "../lib/catalog";
 import { supportingPages } from "../lib/site";
+
+export function MarketHeader({ categories, active }: { categories: CatalogCategory[]; active?: string }) {
+  return (
+    <header className="market-header">
+      <div className="market-width market-top">
+        <Link href="/" className="market-logo" aria-label="tplace home"><span aria-hidden="true">✦</span>tplace</Link>
+        <nav aria-label="Storefront">
+          <Link href="/explore" aria-current={active === "explore" ? "page" : undefined}>Explore</Link>
+          <Link href="/contact">Contact</Link>
+        </nav>
+      </div>
+      <nav className="market-width market-taxonomy" aria-label="Asset categories">
+        {categories.map(category => <Link key={category.id} href={`/categories/${category.slug}`}
+          aria-current={active === category.slug ? "page" : undefined}>{category.name}</Link>)}
+      </nav>
+    </header>
+  );
+}
 
 export function StorefrontHeader() {
   return (
