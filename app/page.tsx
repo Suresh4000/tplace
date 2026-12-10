@@ -22,7 +22,7 @@ export default async function Home() {
   return (
     <div className="market">
       <MarketHeader showCategoryBar={false} />
-      <main className="market-width market-home">
+      <main className="market-width">
         <section className="market-hero">
           <div className="market-hero-copy">
             <h1>Find your next<br />creative asset<span>.</span></h1>

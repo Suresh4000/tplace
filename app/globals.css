@@ -81,12 +81,7 @@
 .market-cards {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: clamp(.65rem, 1.6vw, 1.2rem);
-  padding: clamp(.55rem, 1.3vw, 1rem);
-  border-radius: 19px;
-  background: #201a2a;
 }
-.market-home .market-cards { padding: 0; background: transparent; }
-.market-home .market-card { box-shadow: 0 4px 16px #29174718; }
 .market-panel { border: 1px solid var(--line); background: white; border-radius: 14px; min-width: 0; }
 .market-card {
   --card-tint: #f3edff;
@@ -100,6 +95,7 @@
   overflow: hidden;
   border-radius: 14px;
   background: var(--art-base);
+  box-shadow: 0 4px 16px #29174718;
 }
 .market-card[data-category="code-templates"] { --card-tint: #e5f3ff; --card-ink: #245071; --art-base: #142d48; --art-light: #65b5d2; }
 .market-card[data-category="images-and-graphics"] { --card-tint: #fae9f1; --card-ink: #78365d; --art-base: #482343; --art-light: #e481a6; }
