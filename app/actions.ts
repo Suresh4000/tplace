@@ -117,12 +117,15 @@ export async function updateProductDetails(form: FormData) {
   redirect(error || !data ? "/admin?error=details" : "/admin?saved=product");
 }
 
-export async function publishProduct(form: FormData) {
+const productStatuses = z.enum(["draft", "published", "unpublished", "archived"]);
+
+export async function updateProductStatus(form: FormData) {
   if (!(await isAdmin(true))) redirect("/admin/login");
   const id = z.uuid().safeParse(form.get("id"));
+  const status = productStatuses.safeParse(form.get("status"));
   const client = privateDatabase();
-  if (!id.success || !client) redirect("/admin?error=product");
-  const { error } = await client.from("products").update({ status: "published" })
-    .eq("id", id.data).eq("status", "draft");
-  redirect(error ? "/admin?error=product" : "/admin");
+  if (!id.success || !status.success || !client) redirect("/admin?error=status");
+  const { data, error } = await client.from("products").update({ status: status.data })
+    .eq("id", id.data).select("id").maybeSingle();
+  redirect(error || !data ? "/admin?error=status" : "/admin?saved=status");
 }

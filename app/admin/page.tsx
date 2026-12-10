@@ -1,18 +1,20 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { isAdmin, privateDatabase } from "../../lib/supabase";
-import { createProduct, logout, publishProduct, updateEnquiry, updateProductPreview } from "../actions";
+import { createProduct, logout, updateEnquiry, updateProductPreview, updateProductStatus } from "../actions";
 import { ScreenshotUpload } from "./screenshot-upload";
 import { ProductDetailsForm } from "./product-details-form";
 
 export const dynamic = "force-dynamic";
 
 const statuses = { new: "New", contacted: "Contacted", in_discussion: "In discussion", converted: "Converted", closed: "Closed" };
+const productStatuses = { draft: "Draft", published: "Published", unpublished: "Unpublished", archived: "Archived" };
 const actionErrors: Record<string, string> = {
   update: "Could not update the enquiry.",
   preview: "Could not save the preview. Enter a valid HTTPS URL or leave the field blank.",
   product: "Could not save the product. Check the fields, use a unique slug, and provide an HTTPS URL for any preview.",
   details: "Could not save the product details. Check the field lengths, list entries, price, and currency code.",
+  status: "Could not update the product status.",
 };
 
 export default async function Admin({ searchParams }: { searchParams: Promise<{ error?: string; saved?: string }> }) {
@@ -35,6 +37,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
       </header>
       {actionError && Object.hasOwn(actionErrors, actionError) && <p role="alert">{actionErrors[actionError]}</p>}
       {saved === "product" && <p role="status">Product details saved.</p>}
+      {saved === "status" && <p role="status">Product status saved.</p>}
       <section className="grid gap-4 rounded-2xl bg-white p-6">
         <h2 className="text-2xl font-bold">Products</h2>
         {categories.error || products.error ? <p role="alert">Could not load the catalog.</p> : <>
@@ -50,9 +53,15 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
             {products.data.map(product => <li key={product.id} className="flex flex-wrap items-center justify-between gap-3 border-t border-ink/10 pt-3">
               <span>{product.name} · {product.status}{product.featured && " · Featured"}</span>
               {product.status === "published" && <Link className="underline" href={`/products/${product.slug}`}>View product</Link>}
-              {product.status === "draft" && <form action={publishProduct}>
-                <input type="hidden" name="id" value={product.id} /><button className="action">Publish</button>
-              </form>}
+              <form action={updateProductStatus} className="flex flex-wrap items-end gap-3">
+                <input type="hidden" name="id" value={product.id} />
+                <label>Status for {product.name}
+                  <select name="status" defaultValue={product.status} className="field">
+                    {Object.entries(productStatuses).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                  </select>
+                </label>
+                <button className="action">Update product status</button>
+              </form>
               <ProductDetailsForm product={product} categories={categories.data} />
               <form action={updateProductPreview} className="flex w-full flex-wrap items-end gap-3">
                 <input type="hidden" name="id" value={product.id} />
