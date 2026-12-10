@@ -1,6 +1,12 @@
 import Link from "next/link";
 import type { privateDatabase } from "../../lib/supabase";
-import { reviewSeller, reviewSellerProduct } from "./marketplace-actions";
+import { createSellerAccount, reviewSeller, reviewSellerProduct } from "./marketplace-actions";
+
+const sellerFeedback: Record<string, string> = {
+  "seller-invalid": "Enter a shop name, a seller email, and a password of at least 12 characters.",
+  "seller-exists": "An account already uses that email address.",
+  "seller-error": "Could not create the seller account. Check Supabase Auth and try again.",
+};
 
 export async function AdminSellers({ client, feedback }: {
   client: NonNullable<ReturnType<typeof privateDatabase>>;
@@ -13,8 +19,20 @@ export async function AdminSellers({ client, feedback }: {
   ]);
 
   return <div className="grid gap-4">
+    {feedback === "seller-created" && <p role="status" className="admin-feedback">Seller created. Share the sign-in link and credentials privately with the seller.</p>}
+    {feedback && Object.hasOwn(sellerFeedback, feedback) && <p role="alert" className="admin-feedback">{sellerFeedback[feedback]}</p>}
     {feedback === "saved" && <p role="status" className="admin-feedback">Review saved.</p>}
     {feedback === "error" && <p role="alert" className="admin-feedback">Could not save this review. The item may have already been reviewed.</p>}
+    <section className="admin-panel grid gap-3">
+      <h2 className="text-xl font-bold">Create seller account</h2>
+      <form action={createSellerAccount} className="grid max-w-xl gap-3">
+        <label>Shop name<input name="name" required minLength={2} maxLength={100} className="field" /></label>
+        <label>Seller email<input name="email" type="email" required maxLength={254} autoComplete="off" className="field" /></label>
+        <label>Initial password<input name="password" type="password" required minLength={12} maxLength={72} autoComplete="new-password" className="field" /></label>
+        <button className="action justify-self-start">Create seller</button>
+      </form>
+      <Link href="/seller/login" className="admin-text-link justify-self-start">Seller sign-in</Link>
+    </section>
     <section className="admin-panel grid gap-3">
       <h2 className="text-xl font-bold">Seller applications</h2>
       {applications.error ? <p role="alert">Could not load applications.</p> :

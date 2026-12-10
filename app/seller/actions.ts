@@ -2,28 +2,33 @@
 
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { approvedSeller } from "../../lib/marketplace-accounts";
+import { approvedSeller, findApprovedSeller } from "../../lib/marketplace-accounts";
 import { optionalPreviewUrl, productDetailsSchema } from "../../lib/product-details";
-import { confirmedUser, privateDatabase } from "../../lib/supabase";
+import { authDatabase, privateDatabase } from "../../lib/supabase";
 
 function sellerFeedback(status: string): never {
   redirect(`/seller?feedback=${status}`);
 }
 
-export async function applyToSell(form: FormData) {
-  const user = await confirmedUser(true);
-  if (!user) redirect("/account/login");
+export async function signInSeller(form: FormData) {
+  const email = z.string().trim().toLowerCase().max(254).pipe(z.email()).safeParse(form.get("email"));
+  const password = z.string().min(1).max(1024).safeParse(form.get("password"));
+  const auth = await authDatabase(true);
   const client = privateDatabase();
-  const name = z.string().trim().min(2).max(100).refine(value => value.toLowerCase() !== "tplace")
-    .safeParse(form.get("name"));
-  if (!client || !name.success) sellerFeedback("application-error");
+  if (!auth || !client || !email.success || !password.success) redirect("/seller/login?error=credentials");
+  const { data, error } = await auth.auth.signInWithPassword({ email: email.data, password: password.data });
+  if (error || !data.user?.email_confirmed_at) redirect("/seller/login?error=credentials");
+  if (!(await findApprovedSeller(client, data.user.id))) {
+    await auth.auth.signOut({ scope: "local" });
+    redirect("/seller/login?error=credentials");
+  }
+  redirect("/seller");
+}
 
-  const { error } = await client.from("catalog_owners").insert({ user_id: user.id, name: name.data, seller_status: "pending" });
-  if (!error) sellerFeedback("application-saved");
-  if (error.code !== "23505") sellerFeedback("application-error");
-  const updated = await client.from("catalog_owners").update({ name: name.data, seller_status: "pending" })
-    .eq("user_id", user.id).eq("seller_status", "declined").select("id").maybeSingle();
-  sellerFeedback(updated.error || !updated.data ? "application-error" : "application-saved");
+export async function signOutSeller() {
+  const auth = await authDatabase(true);
+  if (auth) await auth.auth.signOut({ scope: "local" });
+  redirect("/seller/login");
 }
 
 const draftInput = z.object({

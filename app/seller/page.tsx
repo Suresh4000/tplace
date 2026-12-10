@@ -1,16 +1,13 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { sellerCanEdit, sellerReviewLabels } from "../../lib/marketplace-accounts";
+import { findApprovedSeller, sellerCanEdit, sellerReviewLabels } from "../../lib/marketplace-accounts";
 import { confirmedUser, privateDatabase } from "../../lib/supabase";
-import { signOutAccount } from "../account/actions";
 import { ProductDetailsForm } from "../admin/product-details-form";
 import { ScreenshotUpload } from "../admin/screenshot-upload";
 import { MarketHeader, StorefrontFooter } from "../storefront-shell";
-import { applyToSell, createSellerProduct, submitSellerProduct, unpublishSellerProduct, updateSellerPreview, updateSellerProduct } from "./actions";
+import { createSellerProduct, signOutSeller, submitSellerProduct, unpublishSellerProduct, updateSellerPreview, updateSellerProduct } from "./actions";
 
 const feedbackMessages: Record<string, { text: string; error?: boolean }> = {
-  "application-saved": { text: "Seller application submitted." },
-  "application-error": { text: "Could not submit the seller application. Check your shop name.", error: true },
   "product-saved": { text: "Listing saved." },
   "product-error": { text: "Could not update the listing. Check the fields and whether the listing is still editable.", error: true },
   "duplicate-slug": { text: "This URL slug is already in use.", error: true },
@@ -93,35 +90,24 @@ async function SellerListings({ client, ownerId }: {
 
 export default async function SellerDashboard({ searchParams }: { searchParams: Promise<{ feedback?: string }> }) {
   const user = await confirmedUser();
-  if (!user) redirect("/account/login");
   const client = privateDatabase();
-  const profile = await client?.from("catalog_owners").select("id,name,seller_status").eq("user_id", user.id).maybeSingle();
+  if (!user || !client) redirect("/seller/login");
+  const profile = await findApprovedSeller(client, user.id);
+  if (!profile) redirect("/seller/login");
   const { feedback } = await searchParams;
   const message = feedback && Object.hasOwn(feedbackMessages, feedback) ? feedbackMessages[feedback] : null;
-  const approved = profile?.data?.seller_status === "approved";
 
   return <div className="market">
     <MarketHeader />
     <main className="market-width market-browse">
       <header className="flex flex-wrap items-end justify-between gap-4">
-        <div className="min-w-0"><h1>Seller dashboard</h1>{profile?.data && <p className="market-muted mt-2">{profile.data.name}</p>}</div>
+        <div className="min-w-0"><h1>Seller dashboard</h1><p className="market-muted mt-2">{profile.name}</p></div>
         <div className="flex flex-wrap gap-2">
-          <Link href="/account" className="market-outline">Buyer dashboard</Link>
-          <form action={signOutAccount}><button className="market-outline">Sign out</button></form>
+          <form action={signOutSeller}><button className="market-outline">Sign out</button></form>
         </div>
       </header>
       {message && <p className="mt-4" role={message.error ? "alert" : "status"}>{message.text}</p>}
-      {!client || !profile || profile.error ? <p role="alert" className="mt-4">Could not load your seller account.</p> :
-        approved && profile.data ? <SellerListings client={client} ownerId={profile.data.id} /> :
-          <section className="market-panel mt-6 grid gap-3">
-            <h2 className="text-xl font-bold">{profile.data?.seller_status === "pending" ? "Application in review" : "Apply to sell"}</h2>
-            {profile.data?.seller_status === "pending" ? <p>Super admin reviews applications before sellers can create listings.</p> :
-              <form action={applyToSell} className="grid max-w-md gap-3">
-                {profile.data?.seller_status === "declined" && <p>Your previous application was declined. You can apply again.</p>}
-                <label>Shop name<input name="name" defaultValue={profile.data?.name} required minLength={2} maxLength={100} className="field" /></label>
-                <button className="market-button justify-self-start">Submit application</button>
-              </form>}
-          </section>}
+      <SellerListings client={client} ownerId={profile.id} />
     </main>
     <StorefrontFooter />
   </div>;

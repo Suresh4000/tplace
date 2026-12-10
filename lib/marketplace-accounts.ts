@@ -15,7 +15,12 @@ export async function approvedSeller() {
   const user = await confirmedUser(true);
   const client = privateDatabase();
   if (!user || !client) return null;
+  const owner = await findApprovedSeller(client, user.id);
+  return owner ? { client, owner } : null;
+}
+
+export async function findApprovedSeller(client: NonNullable<ReturnType<typeof privateDatabase>>, userId: string) {
   const { data, error } = await client.from("catalog_owners").select("id,name")
-    .eq("user_id", user.id).eq("seller_status", "approved").maybeSingle();
-  return !error && data ? { client, owner: data } : null;
+    .eq("user_id", userId).eq("seller_status", "approved").maybeSingle();
+  return error ? null : data;
 }

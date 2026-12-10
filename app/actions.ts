@@ -5,7 +5,7 @@ import { after } from "next/server";
 import { z } from "zod";
 import { notifyNewEnquiry } from "../lib/enquiry-email";
 import { optionalPreviewUrl, productDetailsSchema } from "../lib/product-details";
-import { authDatabase, confirmedUser, isAdmin, privateDatabase } from "../lib/supabase";
+import { authDatabase, isAdmin, privateDatabase } from "../lib/supabase";
 
 export async function login(form: FormData) {
   const email = z.email().max(254).safeParse(String(form.get("email") ?? "").trim().toLowerCase());
@@ -46,11 +46,10 @@ export async function submitEnquiry(slug: string | null, _state: string, form: F
   const client = privateDatabase();
   if (!client) return "Enquiries are temporarily unavailable.";
 
-  const user = await confirmedUser(true);
   const { data: result, error } = await client.rpc("submit_marketplace_enquiry", {
     product_slug: slug, customer_name: data.data.name, customer_email: data.data.email,
     customer_company: data.data.company || null, customer_message: data.data.message,
-    buyer_user: user?.email?.toLowerCase() === data.data.email.toLowerCase() ? user.id : null,
+    buyer_user: null,
   });
   if (error) return "Your enquiry could not be saved. Try again shortly.";
   if (result === "rate_limited") return "Too many enquiries from this email. Try again later.";

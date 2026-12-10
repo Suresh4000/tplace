@@ -16,6 +16,7 @@ export default async function AdminLogin({ searchParams }: { searchParams: Promi
         {error && <p role="alert">{error === "setup" ? "Admin sign-in is not configured." : "Could not sign in with those credentials."}</p>}
         <button className="action">Sign in</button>
       </form>
+      <Link href="/seller/login" className="mt-4 inline-block underline">Seller sign-in</Link>
     </main>
   );
 }
