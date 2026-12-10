@@ -82,10 +82,9 @@ export async function CatalogView({ params, categorySlug }: { params: CatalogPar
       <main className="market-width market-browse">
         <p className="market-breadcrumb"><Link href="/">Home</Link> / {categorySlug ? <><Link href="/explore">Explore</Link> / {category?.name}</> : "Explore"}</p>
         <h1>{categorySlug ? category?.name : "Explore digital assets"}</h1>
-        <div className={categorySlug ? "market-browse-grid market-category-grid" : "market-browse-grid"}>
+        <div className="market-browse-grid">
           <ExploreFilterPanel activeCount={activeCount}>
             <form action={path} method="get" aria-label="Filter products" className="market-panel market-filters">
-              <h2 className={categorySlug ? "sr-only" : undefined}>Filters</h2>
               <label className="grow text-sm font-semibold">
                 Search
                 <input type="search" name="q" defaultValue={filters.query} maxLength={100} placeholder="Product name or description" className="field font-normal" />
