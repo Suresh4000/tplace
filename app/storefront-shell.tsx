@@ -10,6 +10,10 @@ export const categoryPresentation: Record<string, { symbol: string; text: string
   "images-and-graphics": { symbol: "✳", text: "Icons and visual assets" },
 };
 
+function MarketLogo() {
+  return <Link href="/" className="market-logo" aria-label="tplace home"><span aria-hidden="true">✦</span>tplace</Link>;
+}
+
 export function MarketHeader({ categories, active, query = "" }: {
   categories?: CatalogCategory[];
   active?: string;
@@ -18,7 +22,7 @@ export function MarketHeader({ categories, active, query = "" }: {
   return (
     <header className="market-header">
       <div className="market-width market-top">
-        <Link href="/" className="market-logo" aria-label="tplace home"><span aria-hidden="true">✦</span>tplace</Link>
+        <MarketLogo />
         <form action="/explore" method="get" role="search" aria-label="Storefront search" className="market-header-search">
           <label className="sr-only" htmlFor="storefront-search">Search digital assets</label>
           <span className="market-search-icon" aria-hidden="true" />
@@ -47,12 +51,17 @@ export function MarketHeader({ categories, active, query = "" }: {
 
 export function StorefrontFooter() {
   return (
-    <footer className="mx-auto w-full max-w-6xl px-5 pb-8 sm:px-8">
-      <nav aria-label="About and policies" className="flex flex-wrap gap-x-6 gap-y-3 border-t border-ink/15 pt-6 text-sm font-semibold">
-        {Object.values(supportingPages).map(page => (
-          <Link key={page.path} href={page.path} className="underline-offset-4 hover:underline">{page.title}</Link>
-        ))}
-      </nav>
+    <footer className="market-footer">
+      <div className="market-width market-footer-inner">
+        <MarketLogo />
+        <nav aria-label="About and policies">
+          <ul className="market-footer-links">
+            {Object.values(supportingPages).map(page => (
+              <li key={page.path}><Link href={page.path}>{page.title}</Link></li>
+            ))}
+          </ul>
+        </nav>
+      </div>
     </footer>
   );
 }
