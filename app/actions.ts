@@ -78,11 +78,11 @@ export async function createProduct(form: FormData) {
     preview_url: optionalPreviewUrl.optional(),
   }).safeParse(Object.fromEntries(form));
   const client = privateDatabase();
-  if (!product.success || !client) redirect("/admin?error=product");
+  if (!product.success || !client) redirect("/admin?view=products&error=product#new-product");
   const { data: owner, error: ownerError } = await client.from("catalog_owners").select("id").eq("name", "tplace").single();
-  if (ownerError) redirect("/admin?error=product");
+  if (ownerError) redirect("/admin?view=products&error=product#new-product");
   const { error } = await client.from("products").insert({ ...product.data, owner_id: owner.id });
-  redirect(error ? "/admin?error=product" : "/admin");
+  redirect(error ? "/admin?view=products&error=product#new-product" : "/admin?view=products&saved=created");
 }
 
 export async function updateProductPreview(form: FormData) {
@@ -90,9 +90,9 @@ export async function updateProductPreview(form: FormData) {
   const id = z.uuid().safeParse(form.get("id"));
   const preview = optionalPreviewUrl.safeParse(form.get("preview_url"));
   const client = privateDatabase();
-  if (!id.success || !preview.success || !client) redirect("/admin?error=preview");
+  if (!id.success || !preview.success || !client) redirect("/admin?view=products&error=preview");
   const { error } = await client.from("products").update({ preview_url: preview.data }).eq("id", id.data);
-  redirect(error ? "/admin?error=preview" : "/admin");
+  redirect(`/admin?view=products&mediaProduct=${id.data}&${error ? "error" : "saved"}=preview#product-${id.data}`);
 }
 
 export async function updateProductDetails(form: FormData) {
@@ -100,10 +100,10 @@ export async function updateProductDetails(form: FormData) {
   const id = z.uuid().safeParse(form.get("id"));
   const details = productDetailsSchema.safeParse({ ...Object.fromEntries(form), featured: form.has("featured") });
   const client = privateDatabase();
-  if (!id.success || !details.success || !client) redirect("/admin?error=details");
+  if (!id.success || !details.success || !client) redirect("/admin?view=products&error=details");
   const { data, error } = await client.from("products").update(details.data)
     .eq("id", id.data).select("id").maybeSingle();
-  redirect(error || !data ? "/admin?error=details" : "/admin?saved=product");
+  redirect(error || !data ? "/admin?view=products&error=details" : "/admin?view=products&saved=product");
 }
 
 const productStatuses = z.enum(["draft", "published", "unpublished", "archived"]);
@@ -113,8 +113,8 @@ export async function updateProductStatus(form: FormData) {
   const id = z.uuid().safeParse(form.get("id"));
   const status = productStatuses.safeParse(form.get("status"));
   const client = privateDatabase();
-  if (!id.success || !status.success || !client) redirect("/admin?error=status");
+  if (!id.success || !status.success || !client) redirect("/admin?view=products&error=status");
   const { data, error } = await client.from("products").update({ status: status.data })
     .eq("id", id.data).select("id").maybeSingle();
-  redirect(error || !data ? "/admin?error=status" : "/admin?saved=status");
+  redirect(error || !data ? "/admin?view=products&error=status" : "/admin?view=products&saved=status");
 }

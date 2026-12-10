@@ -19,11 +19,12 @@ export async function EnquiryInbox({ client, params }: {
   params: InboxParams;
 }) {
   const filters = readInboxFilters(params);
-  const { query, status, page } = filters;
+  const { query, status, page, enquiry: selectedEnquiry } = filters;
   const offset = (page - 1) * inboxPageSize;
   let request = client.from("enquiries")
     .select("id,name,email,company,message,status,created_at,product:products(name),notes:enquiry_notes(id,body,created_at)", { count: "exact" });
   if (status) request = request.eq("status", status);
+  if (selectedEnquiry) request = request.eq("id", selectedEnquiry);
   if (query) {
     const pattern = containsPattern(query);
     request = request.or(`name.ilike.${pattern},email.ilike.${pattern},company.ilike.${pattern},message.ilike.${pattern}`);
@@ -42,6 +43,7 @@ export async function EnquiryInbox({ client, params }: {
     <input type="hidden" name="filterQuery" value={query} />
     <input type="hidden" name="filterStatus" value={status ?? ""} />
     <input type="hidden" name="filterPage" value={page} />
+    <input type="hidden" name="filterEnquiry" value={selectedEnquiry ?? ""} />
   </>;
 
   return (
@@ -49,6 +51,7 @@ export async function EnquiryInbox({ client, params }: {
       <h2 id="enquiry-inbox-heading" className="text-2xl font-bold">Enquiry inbox</h2>
       {feedback && <p role={feedback.error ? "alert" : "status"}>{feedback.message}</p>}
       <form action="/admin#enquiries" method="get" className="flex flex-wrap items-end gap-3 rounded-xl bg-white p-4" aria-label="Filter enquiries">
+        <input type="hidden" name="view" value="enquiries" />
         <label className="min-w-0 flex-auto">Search enquiries
           <input name="q" type="search" defaultValue={query} maxLength={120} className="field" placeholder="Name, email, company, or message" />
         </label>
@@ -59,13 +62,13 @@ export async function EnquiryInbox({ client, params }: {
           </select>
         </label>
         <button className="action">Apply filters</button>
-        {(query || status) && <Link href="/admin#enquiries" className="px-1 py-2 underline">Clear filters</Link>}
+        {(query || status || selectedEnquiry) && <Link href="/admin?view=enquiries#enquiries" className="px-1 py-2 underline">Clear filters</Link>}
       </form>
       {error && !outOfRange ? <p role="alert">Could not load enquiries.</p> : <>
         {data?.length ? <p className="text-sm text-ink/75">Showing {offset + 1}–{offset + data.length} of {count ?? data.length} enquiries</p>
-          : <p>{page > 1 ? "There are no enquiries on this page." : query || status ? "No enquiries match these filters." : "No enquiries yet."}</p>}
+          : <p>{page > 1 ? "There are no enquiries on this page." : query || status || selectedEnquiry ? "No enquiries match these filters." : "No enquiries yet."}</p>}
         {data?.map(enquiry => (
-          <article key={enquiry.id} className="grid gap-2 rounded-2xl bg-white p-6">
+          <article key={enquiry.id} id={`enquiry-${enquiry.id}`} className="grid scroll-mt-4 gap-2 rounded-2xl bg-white p-6">
             <h3 className="text-lg font-bold">{enquiry.name} · {(enquiry.product as unknown as { name: string } | null)?.name ?? "General enquiry"}</h3>
             <time className="text-sm text-ink/75" dateTime={enquiry.created_at}>{dateFormat.format(new Date(enquiry.created_at))} UTC</time>
             <a className="underline wrap-anywhere" href={`mailto:${encodeURIComponent(enquiry.email)}`}>{enquiry.email}</a>

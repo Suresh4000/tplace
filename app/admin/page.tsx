@@ -1,101 +1,88 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { isAdmin, privateDatabase } from "../../lib/supabase";
-import { createProduct, logout, updateProductPreview, updateProductStatus } from "../actions";
+import { logout } from "../actions";
 import type { InboxParams } from "../../lib/enquiry-inbox";
-import { ScreenshotUpload } from "./screenshot-upload";
-import { ScreenshotLayout } from "./screenshot-layout";
-import { ProductDetailsForm } from "./product-details-form";
 import { CatalogTaxonomy } from "./catalog-taxonomy";
 import { EnquiryInbox } from "./enquiry-inbox";
+import { AdminProducts } from "./admin-products";
+import { AdminOverview } from "./admin-overview";
+import { AdminLegacyLink } from "./admin-legacy-link";
+import "./admin.css";
 
 export const dynamic = "force-dynamic";
 
-const productStatuses = { draft: "Draft", published: "Published", unpublished: "Unpublished", archived: "Archived" };
-const actionErrors: Record<string, string> = {
-  preview: "Could not save the preview. Enter a valid HTTPS URL or leave the field blank.",
-  product: "Could not save the product. Check the fields, use a unique slug, and provide an HTTPS URL for any preview.",
-  details: "Could not save the product details. Check the field lengths, list entries, price, and currency code.",
-  status: "Could not update the product status.",
-};
+const sections = [
+  { key: "overview", label: "Overview", icon: "▦", href: "/admin" },
+  { key: "products", label: "Products", icon: "▤", href: "/admin?view=products" },
+  { key: "categories", label: "Categories", icon: "◫", href: "/admin?view=categories" },
+  { key: "enquiries", label: "Enquiries", icon: "✉", href: "/admin?view=enquiries" },
+] as const;
+
+function activeSection(params: InboxParams) {
+  const requested = sections.find(item => item.key === params.view);
+  if (requested) return requested;
+  if (params.q || params.status || params.enquiryPage || params.enquiryFeedback || params.enquiry) return sections[3];
+  const feedback = String(params.error ?? params.saved ?? "");
+  if (feedback.startsWith("category") || feedback.startsWith("subcategory")) return sections[2];
+  if (params.screenshotProduct || ["product", "status", "details", "preview"].includes(feedback)) return sections[1];
+  return sections[0];
+}
+
+async function AdminCategories({ client, params }: { client: NonNullable<ReturnType<typeof privateDatabase>>; params: InboxParams }) {
+  const [categories, subcategories] = await Promise.all([
+    client.from("categories").select("id,slug,name").order("name"),
+    client.from("subcategories").select("category_id,slug,name").order("name"),
+  ]);
+  if (categories.error || subcategories.error) return <p role="alert" className="admin-feedback">Could not load categories and subcategories.</p>;
+  return <CatalogTaxonomy categories={categories.data} subcategories={subcategories.data}
+    saved={typeof params.saved === "string" ? params.saved : undefined}
+    error={typeof params.error === "string" ? params.error : undefined} />;
+}
 
 export default async function Admin({ searchParams }: { searchParams: Promise<InboxParams> }) {
   if (!(await isAdmin())) redirect("/admin/login");
   const client = privateDatabase();
-  const params = await searchParams;
-  const actionError = typeof params.error === "string" ? params.error : undefined;
-  const saved = typeof params.saved === "string" ? params.saved : undefined;
   if (!client) return <main className="p-8">Admin database access is not configured.</main>;
 
-  const [categories, products, subcategories] = await Promise.all([
-    client.from("categories").select("id,slug,name").order("name"),
-    client.from("products").select("id,name,slug,status,preview_url,category_id,subcategory_slug,summary,description,documentation,changelog,author,version,technologies,included_files,features,supported_formats,license_info,price_amount,price_currency,featured,screenshots:product_screenshots(id,alt_text,is_cover)").order("name")
-      .order("sort_position", { referencedTable: "screenshots", nullsFirst: false })
-      .order("created_at", { referencedTable: "screenshots" }).order("id", { referencedTable: "screenshots" }),
-    client.from("subcategories").select("category_id,slug,name").order("name"),
-  ]);
+  const params = await searchParams;
+  const active = activeSection(params);
+  const productQuery = typeof params.productQuery === "string" ? params.productQuery.trim().slice(0, 120) : "";
 
   return (
-    <main className="mx-auto grid max-w-4xl gap-8 px-5 py-8">
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-3xl font-bold">tplace admin</h1>
-        <div className="flex flex-wrap items-center gap-4">
-          <Link href="#enquiries" className="underline">Enquiry inbox</Link>
-          <form action={logout}><button className="action">Sign out</button></form>
+    <div className="admin-shell">
+      {active.key === "overview" && <AdminLegacyLink />}
+      <aside className="admin-sidebar">
+        <Link href="/admin" className="admin-brand" aria-label="tplace admin overview">
+          <span aria-hidden="true">✦</span><strong>tplace</strong><small>Admin</small>
+        </Link>
+        <nav aria-label="Admin sections">
+          {sections.map(section => <Link key={section.key} href={section.href}
+            aria-current={section.key === active.key ? "page" : undefined}>
+            <span aria-hidden="true">{section.icon}</span>{section.label}
+          </Link>)}
+        </nav>
+        <div className="admin-sidebar-footer">
+          <Link href="/">View storefront <span aria-hidden="true">↗</span></Link>
+          <form action={logout}><button type="submit">Sign out</button></form>
         </div>
-      </header>
-      {actionError && Object.hasOwn(actionErrors, actionError) && <p role="alert">{actionErrors[actionError]}</p>}
-      {saved === "product" && <p role="status">Product details saved.</p>}
-      {saved === "status" && <p role="status">Product status saved.</p>}
-      {categories.error || subcategories.error
-        ? <p role="alert">Could not load categories and subcategories.</p>
-        : <CatalogTaxonomy categories={categories.data} subcategories={subcategories.data} saved={saved} error={actionError} />}
-      <section className="grid gap-4 rounded-2xl bg-white p-6">
-        <h2 className="text-2xl font-bold">Products</h2>
-        {categories.error || products.error || subcategories.error ? <p role="alert">Could not load the catalog.</p> : <>
-          <form action={createProduct} className="grid gap-3">
-            <label>Name<input name="name" required maxLength={120} className="field" /></label>
-            <label>URL slug<input name="slug" required maxLength={120} pattern="[a-z0-9]+(-[a-z0-9]+)*" className="field" /></label>
-            <label>Category<select name="category_id" required className="field">{categories.data.map(category => <option key={category.id} value={category.id}>{category.name}</option>)}</select></label>
-            <label>Summary<textarea name="summary" required maxLength={1000} className="field" /></label>
-            <label>Live preview URL (optional)<input type="url" name="preview_url" placeholder="https://" maxLength={2048} className="field" /></label>
-            <button className="action justify-self-start">Create draft</button>
+      </aside>
+      <main className="admin-main" id="admin-content">
+        <header className="admin-topbar">
+          <h1>{active.key === "overview" ? "Dashboard" : active.label}</h1>
+          <form role="search" action="/admin" className="admin-search">
+            <input type="hidden" name="view" value="products" />
+            <label htmlFor="admin-search" className="sr-only">Search products</label>
+            <input id="admin-search" name="productQuery" type="search" defaultValue={productQuery} maxLength={120} placeholder="Search products…" />
+            <button type="submit">Search</button>
           </form>
-          <ul className="grid gap-2">
-            {products.data.map(product => <li key={product.id} className="flex flex-wrap items-center justify-between gap-3 border-t border-ink/10 pt-3">
-              <span>{product.name} · {product.status}{product.featured && " · Featured"}</span>
-              {product.status === "published" && <Link className="underline" href={`/products/${product.slug}`}>View product</Link>}
-              <form action={updateProductStatus} className="flex flex-wrap items-end gap-3">
-                <input type="hidden" name="id" value={product.id} />
-                <label>Status for {product.name}
-                  <select name="status" defaultValue={product.status} className="field">
-                    {Object.entries(productStatuses).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-                  </select>
-                </label>
-                <button className="action">Update product status</button>
-              </form>
-              <ProductDetailsForm product={product} categories={categories.data} subcategories={subcategories.data} />
-              <form action={updateProductPreview} className="flex w-full flex-wrap items-end gap-3">
-                <input type="hidden" name="id" value={product.id} />
-                <label className="min-w-52 flex-1">Preview URL for {product.name}
-                  <input type="url" name="preview_url" placeholder="https://" defaultValue={product.preview_url ?? ""} maxLength={2048} className="field" />
-                </label>
-                <button className="action">Save preview</button>
-              </form>
-              <div className="grid w-full gap-2">
-                {product.screenshots.length > 0 && (
-                  <ScreenshotLayout
-                    key={product.screenshots.map(shot => `${shot.id}:${shot.is_cover}`).join(",")}
-                    productId={product.id} screenshots={product.screenshots}
-                    feedback={params.screenshotProduct === product.id && typeof params.screenshotLayout === "string" ? params.screenshotLayout : undefined} />
-                )}
-                <ScreenshotUpload productId={product.id} />
-              </div>
-            </li>)}
-          </ul>
-        </>}
-      </section>
-      <EnquiryInbox client={client} params={params} />
-    </main>
+          {active.key === "overview" && <Link className="action admin-add" href="/admin?view=products&new=1#new-product">Add product</Link>}
+        </header>
+        {active.key === "overview" && <AdminOverview client={client} />}
+        {active.key === "products" && <AdminProducts client={client} params={params} query={productQuery} />}
+        {active.key === "categories" && <AdminCategories client={client} params={params} />}
+        {active.key === "enquiries" && <EnquiryInbox client={client} params={params} />}
+      </main>
+    </div>
   );
 }

@@ -16,10 +16,12 @@ const first = (value: InboxParams[string]) => Array.isArray(value) ? value[0] : 
 export function readInboxFilters(params: InboxParams) {
   const status = enquiryStatus.safeParse(first(params.status));
   const page = Number(first(params.enquiryPage));
+  const enquiry = z.uuid().safeParse(first(params.enquiry));
   return {
     query: first(params.q)?.trim().slice(0, 120) ?? "",
     status: status.success ? status.data : undefined,
     page: Number.isSafeInteger(page) && page > 0 ? Math.min(page, 100_000) : 1,
+    enquiry: enquiry.success ? enquiry.data : undefined,
   };
 }
 
@@ -28,6 +30,8 @@ export function inboxHref(filters: ReturnType<typeof readInboxFilters>, feedback
   if (filters.query) params.set("q", filters.query);
   if (filters.status) params.set("status", filters.status);
   if (filters.page > 1) params.set("enquiryPage", String(filters.page));
+  if (filters.enquiry) params.set("enquiry", filters.enquiry);
   if (feedback) params.set("enquiryFeedback", feedback);
-  return `/admin${params.size ? `?${params}` : ""}#enquiries`;
+  params.set("view", "enquiries");
+  return `/admin?${params}#${filters.enquiry ? `enquiry-${filters.enquiry}` : "enquiries"}`;
 }

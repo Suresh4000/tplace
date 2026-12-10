@@ -14,7 +14,7 @@ export async function saveScreenshotLayout(form: FormData) {
   if (!(await isAdmin(true))) redirect("/admin/login");
   const product = z.uuid().safeParse(form.get("productId"));
   if (!product.success) redirect("/admin");
-  const target = `/admin?screenshotProduct=${product.data}`;
+  const target = `/admin?view=products&screenshotProduct=${product.data}`;
   const anchor = `#screenshots-${product.data}`;
   const layout = z.object({
     expectedOrder: screenshotOrder,

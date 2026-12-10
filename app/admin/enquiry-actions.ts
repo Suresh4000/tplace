@@ -10,6 +10,7 @@ function returnToInbox(form: FormData, feedback: string): never {
     q: String(form.get("filterQuery") ?? ""),
     status: String(form.get("filterStatus") ?? ""),
     enquiryPage: String(form.get("filterPage") ?? ""),
+    enquiry: String(form.get("filterEnquiry") ?? ""),
   });
   redirect(inboxHref(filters, feedback));
 }
