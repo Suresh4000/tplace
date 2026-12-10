@@ -1,10 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { productPriceLabel } from "../lib/product-details";
 import { MarketHeader, StorefrontFooter } from "./storefront-shell";
 import { CatalogCategoryFields } from "./catalog-category-fields";
 import { ExploreFilterPanel } from "./explore-filter-panel";
-import { ProductCardDetails } from "./product-card-details";
 import {
   catalogPageSize, loadCatalogCategories, loadCatalogProducts, loadCatalogSubcategories, readCatalogFilters,
   type CatalogCategory, type CatalogParams, type CatalogProduct,
@@ -18,12 +16,11 @@ export function CatalogCards({
     <ul className="market-cards">
       {products.map(product => {
         const category = categoryLookup.get(product.category_id);
-        const panelId = `product-card-details-${product.slug}`;
-        return (
-          <li key={product.slug} className="market-card" data-category={category?.slug}>
+        const cover = (
+          <>
             <div className="market-card-media">
               {product.screenshot ? (
-                <img src={`/screenshots/${product.screenshot.id}`} alt={product.screenshot.alt_text}
+                <img src={`/screenshots/${product.screenshot.id}`} alt=""
                   loading="lazy" className="market-cover" />
               ) : (
                 <div className="market-cover market-card-art" aria-hidden="true">
@@ -31,22 +28,14 @@ export function CatalogCards({
                 </div>
               )}
             </div>
-            <ProductCardDetails panelId={panelId} name={product.name} />
-            <div className="market-card-body" id={panelId}>
-              <p className="market-label">{category?.name}</p>
-              <h3>
-                {isSample ? product.name : (
-                  <Link href={`/products/${product.slug}`}><span>{product.name}</span><span className="market-card-arrow" aria-hidden="true">↗</span></Link>
-                )}
-              </h3>
-              <p className="market-muted">by {product.author}</p>
-              <p className="market-card-summary">{product.summary}</p>
-              <div className="market-card-actions">
-                <strong>{productPriceLabel(product.price_amount, product.price_currency)}</strong>
-                {product.preview_url && <a href={product.preview_url} target="_blank" rel="noopener noreferrer"
-                  aria-label={`Live preview of ${product.name} (opens in new tab)`}>Live preview ↗</a>}
-              </div>
-            </div>
+            <h3 className="market-card-title">{product.name}</h3>
+          </>
+        );
+        return (
+          <li key={product.slug} className="market-card" data-category={category?.slug}>
+            {isSample ? <div className="market-card-link">{cover}</div> : (
+              <Link href={`/products/${product.slug}`} className="market-card-link">{cover}</Link>
+            )}
           </li>
       ); })}
     </ul>
@@ -93,10 +82,10 @@ export async function CatalogView({ params, categorySlug }: { params: CatalogPar
       <main className="market-width market-browse">
         <p className="market-breadcrumb"><Link href="/">Home</Link> / {categorySlug ? <><Link href="/explore">Explore</Link> / {category?.name}</> : "Explore"}</p>
         <h1>{categorySlug ? category?.name : "Explore digital assets"}</h1>
-        <div className="market-browse-grid">
+        <div className={categorySlug ? "market-browse-grid market-category-grid" : "market-browse-grid"}>
           <ExploreFilterPanel activeCount={activeCount}>
             <form action={path} method="get" aria-label="Filter products" className="market-panel market-filters">
-              <h2>Filters</h2>
+              <h2 className={categorySlug ? "sr-only" : undefined}>Filters</h2>
               <label className="grow text-sm font-semibold">
                 Search
                 <input type="search" name="q" defaultValue={filters.query} maxLength={100} placeholder="Product name or description" className="field font-normal" />
