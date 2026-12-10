@@ -35,7 +35,7 @@ const enquirySchema = z.object({
   message: z.string().trim().min(1).max(4000),
 });
 
-export async function submitEnquiry(slug: string, _state: string, form: FormData) {
+export async function submitEnquiry(slug: string | null, _state: string, form: FormData) {
   if (form.get("website")) return "Your enquiry could not be submitted.";
   const data = enquirySchema.safeParse({
     name: form.get("name"), email: form.get("email"),
@@ -53,7 +53,7 @@ export async function submitEnquiry(slug: string, _state: string, form: FormData
   if (error) return "Your enquiry could not be saved. Try again shortly.";
   if (result === "rate_limited") return "Too many enquiries from this email. Try again later.";
   if (result !== "saved") return "This product is currently unavailable for enquiries.";
-  after(() => notifyNewEnquiry(slug));
+  if (slug !== null) after(() => notifyNewEnquiry(slug));
   return "saved";
 }
 

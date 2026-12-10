@@ -1,22 +1,11 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { productPriceLabel } from "../lib/product-details";
+import { StorefrontFooter, StorefrontHeader } from "./storefront-shell";
 import {
   catalogPageSize, loadCatalogCategories, loadCatalogProducts, readCatalogFilters,
   type CatalogCategory, type CatalogParams, type CatalogProduct,
 } from "../lib/catalog";
-
-export function CatalogHeader() {
-  return (
-    <header className="mb-8 flex flex-wrap items-center justify-between gap-4">
-      <Link href="/" className="text-3xl font-bold tracking-tight" aria-label="tplace home">tplace</Link>
-      <nav aria-label="Storefront" className="flex items-center gap-5 text-sm font-semibold">
-        <Link href="/explore" className="underline-offset-4 hover:underline">Explore</Link>
-        <Link href="/#categories" className="underline-offset-4 hover:underline">Categories</Link>
-      </nav>
-    </header>
-  );
-}
 
 export function CatalogCards({
   products, categories, isSample,
@@ -68,52 +57,55 @@ export async function CatalogView({ params, categorySlug }: { params: CatalogPar
   }
 
   return (
-    <main className="mx-auto max-w-6xl px-5 py-6 sm:px-8">
-      <CatalogHeader />
-      {categorySlug && <Link href="/explore" className="mb-4 inline-block text-sm font-semibold underline underline-offset-4">All assets</Link>}
-      <h1 className="text-4xl font-bold tracking-tight sm:text-6xl">{categorySlug ? category?.name : "Explore assets"}</h1>
-      <form action={path} method="get" aria-label="Filter products" className="my-8 grid gap-4 rounded-2xl border border-ink/10 bg-white p-5 sm:flex sm:flex-wrap sm:items-end">
-        <label className="grow text-sm font-semibold">
-          Search
-          <input type="search" name="q" defaultValue={filters.query} maxLength={100} placeholder="Product name or description" className="field font-normal" />
-        </label>
-        {!categorySlug && (
+    <>
+      <main className="mx-auto max-w-6xl px-5 py-6 sm:px-8">
+        <StorefrontHeader />
+        {categorySlug && <Link href="/explore" className="mb-4 inline-block text-sm font-semibold underline underline-offset-4">All assets</Link>}
+        <h1 className="text-4xl font-bold tracking-tight sm:text-6xl">{categorySlug ? category?.name : "Explore assets"}</h1>
+        <form action={path} method="get" aria-label="Filter products" className="my-8 grid gap-4 rounded-2xl border border-ink/10 bg-white p-5 sm:flex sm:flex-wrap sm:items-end">
+          <label className="grow text-sm font-semibold">
+            Search
+            <input type="search" name="q" defaultValue={filters.query} maxLength={100} placeholder="Product name or description" className="field font-normal" />
+          </label>
+          {!categorySlug && (
+            <label className="text-sm font-semibold">
+              Category
+              <select name="category" defaultValue={category?.slug ?? ""} className="field font-normal">
+                <option value="">All categories</option>
+                {categories.map(item => <option key={item.id} value={item.slug}>{item.name}</option>)}
+              </select>
+            </label>
+          )}
           <label className="text-sm font-semibold">
-            Category
-            <select name="category" defaultValue={category?.slug ?? ""} className="field font-normal">
-              <option value="">All categories</option>
-              {categories.map(item => <option key={item.id} value={item.slug}>{item.name}</option>)}
+            Sort by
+            <select name="sort" defaultValue={filters.sort} className="field font-normal">
+              <option value="az">Name A–Z</option>
+              <option value="za">Name Z–A</option>
             </select>
           </label>
-        )}
-        <label className="text-sm font-semibold">
-          Sort by
-          <select name="sort" defaultValue={filters.sort} className="field font-normal">
-            <option value="az">Name A–Z</option>
-            <option value="za">Name Z–A</option>
-          </select>
-        </label>
-        <button type="submit" className="action">Apply filters</button>
-      </form>
-      <section aria-labelledby="catalog-results" className="pb-12">
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <h2 id="catalog-results" className="text-xl font-bold">{count} {count === 1 ? "product" : "products"}{isSample ? " in the sample catalog" : ""}</h2>
-          {(filters.query || (category && !categorySlug) || filters.sort === "za") &&
-            <Link href={path} className="text-sm font-semibold underline underline-offset-4">Clear filters</Link>}
-        </div>
-        {products.length > 0 ? <CatalogCards products={products} categories={categories} isSample={isSample} /> : (
-          <p className="rounded-xl border border-ink/10 bg-white p-6">
-            {filters.page > 1 ? "This page has no products." : "No products match the current selection."}
-          </p>
-        )}
-        {(pageCount > 1 || filters.page > 1) && <nav aria-label="Catalog pages" className="mt-7 flex flex-wrap items-center gap-5">
-          {filters.page > 1 && <Link href={pageHref(products.length ? filters.page - 1 : 1)} className="underline underline-offset-4">
-            {products.length ? "Previous" : "First page"}
-          </Link>}
-          {pageCount > 0 && filters.page <= pageCount && <span className="text-sm">Page {filters.page} of {pageCount}</span>}
-          {filters.page < pageCount && <Link href={pageHref(filters.page + 1)} className="underline underline-offset-4">Next</Link>}
-        </nav>}
-      </section>
-    </main>
+          <button type="submit" className="action">Apply filters</button>
+        </form>
+        <section aria-labelledby="catalog-results" className="pb-12">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <h2 id="catalog-results" className="text-xl font-bold">{count} {count === 1 ? "product" : "products"}{isSample ? " in the sample catalog" : ""}</h2>
+            {(filters.query || (category && !categorySlug) || filters.sort === "za") &&
+              <Link href={path} className="text-sm font-semibold underline underline-offset-4">Clear filters</Link>}
+          </div>
+          {products.length > 0 ? <CatalogCards products={products} categories={categories} isSample={isSample} /> : (
+            <p className="rounded-xl border border-ink/10 bg-white p-6">
+              {filters.page > 1 ? "This page has no products." : "No products match the current selection."}
+            </p>
+          )}
+          {(pageCount > 1 || filters.page > 1) && <nav aria-label="Catalog pages" className="mt-7 flex flex-wrap items-center gap-5">
+            {filters.page > 1 && <Link href={pageHref(products.length ? filters.page - 1 : 1)} className="underline underline-offset-4">
+              {products.length ? "Previous" : "First page"}
+            </Link>}
+            {pageCount > 0 && filters.page <= pageCount && <span className="text-sm">Page {filters.page} of {pageCount}</span>}
+            {filters.page < pageCount && <Link href={pageHref(filters.page + 1)} className="underline underline-offset-4">Next</Link>}
+          </nav>}
+        </section>
+      </main>
+      <StorefrontFooter />
+    </>
   );
 }

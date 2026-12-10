@@ -78,7 +78,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
         {enquiries.error && <p role="alert">Could not load enquiries.</p>}
         {enquiries.data?.length === 0 && <p>No enquiries yet.</p>}
         {enquiries.data?.map(enquiry => <article key={enquiry.id} className="grid gap-2 rounded-2xl bg-white p-6">
-          <h3 className="text-lg font-bold">{enquiry.name} · {(enquiry.product as unknown as { name: string } | null)?.name ?? "Product enquiry"}</h3>
+          <h3 className="text-lg font-bold">{enquiry.name} · {(enquiry.product as unknown as { name: string } | null)?.name ?? "General enquiry"}</h3>
           <a className="underline" href={`mailto:${encodeURIComponent(enquiry.email)}`}>{enquiry.email}</a>
           {enquiry.company && <p>{enquiry.company}</p>}
           <p className="whitespace-pre-wrap wrap-anywhere">{enquiry.message}</p>
