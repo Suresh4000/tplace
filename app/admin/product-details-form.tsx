@@ -26,6 +26,14 @@ export function ProductDetailsForm({ product, categories, subcategories }: {
           initialSubcategory={product.subcategory_slug ?? ""} admin />
         <label className="sm:col-span-2">Short description<textarea name="summary" defaultValue={product.summary} maxLength={1000} required className="field" /></label>
         <label className="sm:col-span-2">Full description<textarea name="description" defaultValue={product.description} maxLength={8000} rows={5} className="field" /></label>
+        <label className="sm:col-span-2">Documentation (optional)
+          <textarea name="documentation" defaultValue={product.documentation} maxLength={12000} rows={6}
+            placeholder="Setup steps, requirements, and usage instructions" className="field" />
+        </label>
+        <label className="sm:col-span-2">Changelog (optional)
+          <textarea name="changelog" defaultValue={product.changelog} maxLength={12000} rows={6}
+            placeholder="List release versions, dates, and changes, newest first" className="field" />
+        </label>
         <label>Author<input name="author" defaultValue={product.author} maxLength={120} required className="field" /></label>
         <label>Version<input name="version" defaultValue={product.version} maxLength={40} className="field" /></label>
         {listFields.map(([field, label]) => (

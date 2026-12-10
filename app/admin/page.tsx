@@ -25,7 +25,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
 
   const [categories, products, enquiries, subcategories] = await Promise.all([
     client.from("categories").select("id,name").order("name"),
-    client.from("products").select("id,name,slug,status,preview_url,category_id,subcategory_slug,summary,description,author,version,technologies,included_files,features,supported_formats,license_info,price_amount,price_currency,featured,screenshots:product_screenshots(id,alt_text)").order("name"),
+    client.from("products").select("id,name,slug,status,preview_url,category_id,subcategory_slug,summary,description,documentation,changelog,author,version,technologies,included_files,features,supported_formats,license_info,price_amount,price_currency,featured,screenshots:product_screenshots(id,alt_text)").order("name"),
     client.from("enquiries").select("id,name,email,company,message,status,created_at,product:products(name)").order("created_at", { ascending: false }).limit(50),
     client.from("subcategories").select("category_id,slug,name").order("name"),
   ]);

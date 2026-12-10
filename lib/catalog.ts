@@ -61,10 +61,10 @@ export async function loadCatalogSubcategories(): Promise<CatalogSubcategory[]> 
 
 export async function loadCatalogProducts({
   query = "", categoryId, subcategorySlug, pricing, previewOnly,
-  sort = "az", page = 1, limit = catalogPageSize, featured,
+  sort = "az", page = 1, limit = catalogPageSize, featured, excludeSlug,
 }: {
   query?: string; categoryId?: string; subcategorySlug?: string; pricing?: "listed" | "enquiry";
-  previewOnly?: boolean; sort?: "az" | "za"; page?: number; limit?: number; featured?: boolean;
+  previewOnly?: boolean; sort?: "az" | "za"; page?: number; limit?: number; featured?: boolean; excludeSlug?: string;
 } = {}): Promise<{ products: CatalogProduct[]; count: number; isSample: boolean }> {
   const client = catalogDatabase();
   const start = (page - 1) * limit;
@@ -72,6 +72,7 @@ export async function loadCatalogProducts({
     const term = query.toLowerCase();
     const filtered = samples.products.filter(product => (
       (!categoryId || product.category === categoryId) &&
+      product.slug !== excludeSlug &&
       (!subcategorySlug || product.subcategory === subcategorySlug) &&
       (!pricing || product.pricingMode === pricing) &&
       (!previewOnly || Boolean(product.previewUrl)) &&
@@ -95,6 +96,7 @@ export async function loadCatalogProducts({
     .select("slug,name,summary,author,preview_url,category_id,price_amount,price_currency,product_screenshots(id,alt_text)", { count: "exact" })
     .eq("status", "published");
   if (categoryId) request = request.eq("category_id", categoryId);
+  if (excludeSlug) request = request.neq("slug", excludeSlug);
   if (subcategorySlug) request = request.eq("subcategory_slug", subcategorySlug);
   if (pricing === "listed") request = request.not("price_amount", "is", null);
   if (pricing === "enquiry") request = request.is("price_amount", null);

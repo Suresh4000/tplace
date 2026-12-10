@@ -12,6 +12,8 @@ export const productDetailsSchema = z.object({
   subcategory_slug: z.union([z.literal(""), z.string().max(100).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)])
     .optional().transform(value => value === "" ? null : value),
   description: z.string().trim().max(8000),
+  documentation: z.string().trim().max(12000).optional(),
+  changelog: z.string().trim().max(12000).optional(),
   author: z.string().trim().min(1).max(120),
   version: z.string().trim().max(40),
   technologies: lines,

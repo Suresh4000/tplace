@@ -88,9 +88,19 @@
 .market-product-aside dl div { display: flex; justify-content: space-between; gap: .7rem; }
 .market-product-aside dt { color: var(--muted); }
 .market-product-aside dd { text-align: right; font-weight: 600; }
-.market-gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem; }
-.market-gallery img { width: 100%; border-radius: 12px; border: 1px solid var(--line); }
-.market-gallery img:first-child { grid-column: 1 / -1; }
+.market-product-sections { display: flex; flex-wrap: wrap; gap: .5rem 1rem; font-size: .9rem; font-weight: 650; }
+.market-product-sections a { text-decoration: underline; text-underline-offset: .2em; }
+.market-gallery { display: grid; gap: .7rem; min-width: 0; }
+.market-gallery-stage { display: grid; place-items: center; aspect-ratio: 16 / 10; min-width: 0; overflow: hidden; border-radius: 14px; border: 1px solid var(--line); background: #eee9fc; }
+.market-gallery-stage img { width: 100%; height: 100%; min-height: 0; object-fit: contain; }
+.market-gallery-toolbar { display: flex; align-items: center; justify-content: space-between; gap: .75rem; color: var(--muted); font-size: .875rem; overflow-wrap: anywhere; }
+.market-gallery-controls { display: flex; gap: .35rem; flex: none; }
+.market-gallery-controls button { background: white; cursor: pointer; }
+.market-gallery-controls button:disabled { opacity: .45; cursor: default; }
+.market-gallery-thumbnails { display: flex; flex-wrap: wrap; gap: .5rem; }
+.market-gallery-thumbnails button { display: block; width: 76px; aspect-ratio: 16 / 10; border: 2px solid var(--line); border-radius: 8px; overflow: hidden; background: white; cursor: pointer; }
+.market-gallery-thumbnails button[aria-pressed="true"] { border-color: var(--brand); }
+.market-gallery-thumbnails img { width: 100%; height: 100%; object-fit: cover; }
 .market-enquiry { scroll-margin-top: 1rem; }
 .market-enquiry form { border: 1px solid var(--line); }
 .market-enquiry .action { background: var(--brand); }
