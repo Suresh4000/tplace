@@ -80,7 +80,7 @@ export async function CatalogView({ params, categorySlug }: { params: CatalogPar
 
   return (
     <div className="market">
-      <MarketHeader categories={categories} active={categorySlug ?? "explore"} />
+      <MarketHeader categories={categories} active={categorySlug ?? "explore"} query={filters.query} />
       <main className="market-width market-browse">
         <p className="market-breadcrumb"><Link href="/">Home</Link> / {categorySlug ? <><Link href="/explore">Explore</Link> / {category?.name}</> : "Explore"}</p>
         <h1>{categorySlug ? category?.name : "Explore digital assets"}</h1>

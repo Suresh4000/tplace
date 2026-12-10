@@ -3,33 +3,44 @@ import type { ReactNode } from "react";
 import type { CatalogCategory } from "../lib/catalog";
 import { supportingPages } from "../lib/site";
 
-export function MarketHeader({ categories, active }: { categories: CatalogCategory[]; active?: string }) {
+export const categoryPresentation: Record<string, { symbol: string; text: string }> = {
+  "figma-design-files": { symbol: "◈", text: "UI kits and design files" },
+  "code-templates": { symbol: "❮❯", text: "Website and app starters" },
+  "wordpress-templates": { symbol: "▤", text: "Themes and site layouts" },
+  "images-and-graphics": { symbol: "✳", text: "Icons and visual assets" },
+};
+
+export function MarketHeader({ categories, active, query = "" }: {
+  categories?: CatalogCategory[];
+  active?: string;
+  query?: string;
+}) {
   return (
     <header className="market-header">
       <div className="market-width market-top">
         <Link href="/" className="market-logo" aria-label="tplace home"><span aria-hidden="true">✦</span>tplace</Link>
-        <nav aria-label="Storefront">
-          <Link href="/explore" aria-current={active === "explore" ? "page" : undefined}>Explore</Link>
-          <Link href="/contact">Contact</Link>
+        <form action="/explore" method="get" role="search" aria-label="Storefront search" className="market-header-search">
+          <label className="sr-only" htmlFor="storefront-search">Search digital assets</label>
+          <span className="market-search-icon" aria-hidden="true" />
+          <input key={query} id="storefront-search" name="q" type="search" maxLength={100} defaultValue={query} placeholder="Search assets…" />
+          <button type="submit">Search</button>
+        </form>
+        <nav className="market-header-links" aria-label="Storefront">
+          <Link href="/contact" aria-current={active === "contact" ? "page" : undefined}>Contact</Link>
+          <Link href="/explore" className="market-header-explore" aria-current={active === "explore" ? "page" : undefined}>
+            Explore <span aria-hidden="true">↗</span>
+          </Link>
         </nav>
       </div>
-      <nav className="market-width market-taxonomy" aria-label="Asset categories">
-        {categories.map(category => <Link key={category.id} href={`/categories/${category.slug}`}
-          aria-current={active === category.slug ? "page" : undefined}>{category.name}</Link>)}
-      </nav>
-    </header>
-  );
-}
-
-export function StorefrontHeader() {
-  return (
-    <header className="mb-8 flex flex-wrap items-center justify-between gap-4">
-      <Link href="/" className="text-3xl font-bold tracking-tight" aria-label="tplace home">tplace</Link>
-      <nav aria-label="Storefront" className="flex flex-wrap items-center gap-5 text-sm font-semibold">
-        <Link href="/explore" className="underline-offset-4 hover:underline">Explore</Link>
-        <Link href="/#categories" className="underline-offset-4 hover:underline">Categories</Link>
-        <Link href="/contact" className="underline-offset-4 hover:underline">Contact</Link>
-      </nav>
+      <div className="market-category-bar">
+        <nav className="market-width market-taxonomy" aria-label="Asset categories">
+          {categories?.length ? categories.map(category => <Link key={category.id} href={`/categories/${category.slug}`}
+            aria-current={active === category.slug ? "page" : undefined}>
+            <span className="market-nav-icon" data-category={category.slug} aria-hidden="true">{categoryPresentation[category.slug]?.symbol ?? "◇"}</span>
+            <span>{category.name}</span>
+          </Link>) : <Link href="/#categories"><span className="market-nav-icon" aria-hidden="true">◇</span>Browse by category</Link>}
+        </nav>
+      </div>
     </header>
   );
 }
@@ -46,11 +57,11 @@ export function StorefrontFooter() {
   );
 }
 
-export function InfoPage({ title, intro, children }: { title: string; intro: string; children: ReactNode }) {
+export function InfoPage({ title, intro, children, active }: { title: string; intro: string; children: ReactNode; active?: "contact" }) {
   return (
     <>
-      <main className="mx-auto min-h-96 max-w-6xl px-5 pt-6 pb-12 sm:px-8">
-        <StorefrontHeader />
+      <MarketHeader active={active} />
+      <main className="mx-auto min-h-96 max-w-6xl px-5 pt-10 pb-12 sm:px-8">
         <article className="mx-auto grid max-w-3xl gap-8">
           <header className="grid gap-4">
             <h1 className="text-4xl font-bold tracking-tight sm:text-6xl">{title}</h1>
