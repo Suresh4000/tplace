@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { adminCookieOptions } from "./lib/admin-session";
 
 export async function proxy(request: NextRequest) {
   const url = process.env.SUPABASE_URL;
@@ -8,6 +9,7 @@ export async function proxy(request: NextRequest) {
   if (!url || !key) return response;
 
   const client = createServerClient(url, key, {
+    cookieOptions: adminCookieOptions,
     cookies: {
       getAll: () => request.cookies.getAll(),
       setAll: (items, headers) => {

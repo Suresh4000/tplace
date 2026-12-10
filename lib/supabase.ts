@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { createClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
+import { adminCookieOptions } from "./admin-session";
 
 export function publicDatabase() {
   const url = process.env.SUPABASE_URL;
@@ -25,6 +26,7 @@ export async function authDatabase(canWriteCookies = false) {
 
   const jar = await cookies();
   return createServerClient(url, key, {
+    cookieOptions: adminCookieOptions,
     cookies: {
       getAll: () => jar.getAll(),
       setAll: (items) => {
