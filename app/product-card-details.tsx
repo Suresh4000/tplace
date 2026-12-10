@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-export function CategoryCardDetails({ panelId, name }: { panelId: string; name: string }) {
+export function ProductCardDetails({ panelId, name }: { panelId: string; name: string }) {
   const [expanded, setExpanded] = useState(false);
 
   return (

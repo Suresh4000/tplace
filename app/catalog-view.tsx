@@ -4,43 +4,43 @@ import { productPriceLabel } from "../lib/product-details";
 import { MarketHeader, StorefrontFooter } from "./storefront-shell";
 import { CatalogCategoryFields } from "./catalog-category-fields";
 import { ExploreFilterPanel } from "./explore-filter-panel";
-import { CategoryCardDetails } from "./category-card-details";
+import { ProductCardDetails } from "./product-card-details";
 import {
   catalogPageSize, loadCatalogCategories, loadCatalogProducts, loadCatalogSubcategories, readCatalogFilters,
   type CatalogCategory, type CatalogParams, type CatalogProduct,
 } from "../lib/catalog";
 
 export function CatalogCards({
-  products, categories, isSample, list = false, editorial = false, overlay = false,
-}: { products: CatalogProduct[]; categories: CatalogCategory[]; isSample: boolean; list?: boolean; editorial?: boolean; overlay?: boolean }) {
+  products, categories, isSample,
+}: { products: CatalogProduct[]; categories: CatalogCategory[]; isSample: boolean }) {
   const categoryLookup = new Map(categories.map(category => [category.id, category]));
   return (
-    <ul className={`market-cards${list ? " market-cards-list" : ""}${editorial ? " market-cards-editorial" : ""}${overlay ? " market-cards-overlay" : ""}`}>
+    <ul className="market-cards">
       {products.map(product => {
         const category = categoryLookup.get(product.category_id);
-        const panelId = overlay ? `category-card-details-${product.slug}` : undefined;
+        const panelId = `product-card-details-${product.slug}`;
         return (
-          <li key={product.slug} className="market-card" data-category={editorial ? category?.slug : undefined}>
+          <li key={product.slug} className="market-card" data-category={category?.slug}>
             <div className="market-card-media">
               {product.screenshot ? (
                 <img src={`/screenshots/${product.screenshot.id}`} alt={product.screenshot.alt_text}
                   loading="lazy" className="market-cover" />
-              ) : editorial ? (
+              ) : (
                 <div className="market-cover market-card-art" aria-hidden="true">
                   <span /><span /><span />
                 </div>
-              ) : <div className="market-cover market-cover-default" data-category={category?.slug} aria-hidden="true"><span>✦</span></div>}
+              )}
             </div>
-            {panelId && <CategoryCardDetails panelId={panelId} name={product.name} />}
+            <ProductCardDetails panelId={panelId} name={product.name} />
             <div className="market-card-body" id={panelId}>
               <p className="market-label">{category?.name}</p>
               <h3>
                 {isSample ? product.name : (
-                  <Link href={`/products/${product.slug}`}><span>{product.name}</span>{editorial && <span className="market-card-arrow" aria-hidden="true">↗</span>}</Link>
+                  <Link href={`/products/${product.slug}`}><span>{product.name}</span><span className="market-card-arrow" aria-hidden="true">↗</span></Link>
                 )}
               </h3>
               <p className="market-muted">by {product.author}</p>
-              <p className="market-summary">{product.summary}</p>
+              <p className="market-card-summary">{product.summary}</p>
               <div className="market-card-actions">
                 <strong>{productPriceLabel(product.price_amount, product.price_currency)}</strong>
                 {product.preview_url && <a href={product.preview_url} target="_blank" rel="noopener noreferrer"
@@ -132,8 +132,7 @@ export async function CatalogView({ params, categorySlug }: { params: CatalogPar
                 <Link href={path} className="text-sm font-semibold underline underline-offset-4">Clear filters</Link>}
             </div>
             {products.length > 0 ? (
-              <CatalogCards products={products} categories={categories} isSample={isSample}
-                list={!categorySlug} editorial={Boolean(categorySlug)} overlay={Boolean(categorySlug)} />
+              <CatalogCards products={products} categories={categories} isSample={isSample} />
             ) : (
               <p className="rounded-xl border border-ink/10 bg-white p-6">
                 {filters.page > 1 ? "This page has no products." : "No products match the current selection."}

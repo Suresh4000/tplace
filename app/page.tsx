@@ -55,7 +55,7 @@ export default async function Home() {
           <div className="market-section-title"><h2>{catalog.isSample ? "Sample catalog" : "Browse assets"}</h2>
             <Link href="/explore">Explore all assets →</Link>
           </div>
-          {catalog.products.length ? <CatalogCards products={catalog.products} categories={categories} isSample={catalog.isSample} editorial />
+          {catalog.products.length ? <CatalogCards products={catalog.products} categories={categories} isSample={catalog.isSample} />
             : <p>No products have been published yet.</p>}
         </section>}
       </main>
