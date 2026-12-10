@@ -6,6 +6,7 @@ import { containsPattern } from "../../lib/postgrest-search";
 import { ScreenshotUpload } from "./screenshot-upload";
 import { ScreenshotLayout } from "./screenshot-layout";
 import { ProductDetailsForm } from "./product-details-form";
+import { sellerReviewLabels } from "../../lib/marketplace-accounts";
 
 const productStatuses = { draft: "Draft", published: "Published", unpublished: "Unpublished", archived: "Archived" };
 const actionErrors: Record<string, string> = {
@@ -21,7 +22,7 @@ export async function AdminProducts({ client, params, query }: {
   query: string;
 }) {
   const actionError = typeof params.error === "string" && Object.hasOwn(actionErrors, params.error) ? actionErrors[params.error] : undefined;
-  let productQuery = client.from("products").select("id,name,slug,status,preview_url,category_id,subcategory_slug,summary,description,documentation,changelog,author,version,technologies,included_files,features,supported_formats,license_info,price_amount,price_currency,featured,screenshots:product_screenshots(id,alt_text,is_cover)").order("name")
+  let productQuery = client.from("products").select("id,name,slug,status,review_status,preview_url,category_id,subcategory_slug,summary,description,documentation,changelog,author,version,technologies,included_files,features,supported_formats,license_info,price_amount,price_currency,featured,screenshots:product_screenshots(id,alt_text,is_cover)").order("name")
       .order("sort_position", { referencedTable: "screenshots", nullsFirst: false })
       .order("created_at", { referencedTable: "screenshots" }).order("id", { referencedTable: "screenshots" });
   if (query) {
@@ -65,18 +66,23 @@ export async function AdminProducts({ client, params, query }: {
                   <p className="text-sm text-ink/70">{categories.data.find(category => category.id === product.category_id)?.name}
                     {product.featured && " · Featured"}</p>
                 </div>
-                <span className="admin-pill" data-status={product.status}>{productStatuses[product.status as keyof typeof productStatuses] ?? product.status}</span>
+                <div className="flex flex-wrap gap-2">
+                  <span className="admin-pill" data-status={product.status}>{productStatuses[product.status as keyof typeof productStatuses] ?? product.status}</span>
+                  {product.review_status && <span className="admin-pill">{sellerReviewLabels[product.review_status]}</span>}
+                </div>
               </div>
               {product.status === "published" && <Link className="underline" href={`/products/${product.slug}`}>View product</Link>}
               <form action={updateProductStatus} className="flex flex-wrap items-end gap-3">
                 <input type="hidden" name="id" value={product.id} />
                 <label>Status for {product.name}
                   <select name="status" defaultValue={product.status} className="field">
-                    {Object.entries(productStatuses).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                    {Object.entries(productStatuses).map(([value, label]) => <option key={value} value={value}
+                      disabled={value === "published" && Boolean(product.review_status && product.review_status !== "approved")}>{label}</option>)}
                   </select>
                 </label>
                 <button className="action">Update product status</button>
               </form>
+              {product.review_status === "pending" && <Link href="/admin?view=sellers" className="admin-text-link">Review this seller listing</Link>}
               <ProductDetailsForm product={product} categories={categories.data} subcategories={subcategories.data} />
               <details className="admin-editor" open={params.screenshotProduct === product.id || params.mediaProduct === product.id}>
                 <summary>Screenshots and live preview</summary>

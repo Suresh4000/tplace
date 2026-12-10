@@ -31,6 +31,7 @@ export function MarketHeader({ categories, active, query = "" }: {
         </form>
         <nav className="market-header-links" aria-label="Storefront">
           <Link href="/contact" aria-current={active === "contact" ? "page" : undefined}>Contact</Link>
+          <Link href="/account">Account</Link>
           <Link href="/explore" className="market-header-explore" aria-current={active === "explore" ? "page" : undefined}>
             Explore <span aria-hidden="true">↗</span>
           </Link>

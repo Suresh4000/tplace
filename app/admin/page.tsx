@@ -8,6 +8,7 @@ import { EnquiryInbox } from "./enquiry-inbox";
 import { AdminProducts } from "./admin-products";
 import { AdminOverview } from "./admin-overview";
 import { AdminLegacyLink } from "./admin-legacy-link";
+import { AdminSellers } from "./admin-sellers";
 import "./admin.css";
 
 export const dynamic = "force-dynamic";
@@ -17,6 +18,7 @@ const sections = [
   { key: "products", label: "Products", icon: "▤", href: "/admin?view=products" },
   { key: "categories", label: "Categories", icon: "◫", href: "/admin?view=categories" },
   { key: "enquiries", label: "Enquiries", icon: "✉", href: "/admin?view=enquiries" },
+  { key: "sellers", label: "Sellers", icon: "◇", href: "/admin?view=sellers" },
 ] as const;
 
 function activeSection(params: InboxParams) {
@@ -54,7 +56,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<In
       {active.key === "overview" && <AdminLegacyLink />}
       <aside className="admin-sidebar">
         <Link href="/admin" className="admin-brand" aria-label="tplace admin overview">
-          <span aria-hidden="true">✦</span><strong>tplace</strong><small>Admin</small>
+          <span aria-hidden="true">✦</span><strong>tplace</strong><small>Super admin</small>
         </Link>
         <nav aria-label="Admin sections">
           {sections.map(section => <Link key={section.key} href={section.href}
@@ -82,6 +84,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<In
         {active.key === "products" && <AdminProducts client={client} params={params} query={productQuery} />}
         {active.key === "categories" && <AdminCategories client={client} params={params} />}
         {active.key === "enquiries" && <EnquiryInbox client={client} params={params} />}
+        {active.key === "sellers" && <AdminSellers client={client} feedback={typeof params.review === "string" ? params.review : undefined} />}
       </main>
     </div>
   );

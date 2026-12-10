@@ -5,6 +5,17 @@ const lines = z.string().max(4800)
   .transform(value => value.split(/\r?\n/).map(line => line.trim()).filter(Boolean))
   .pipe(z.array(z.string().max(160)).max(30));
 
+export const optionalPreviewUrl = z.string().trim().max(2048).refine(value => {
+  if (!value) return true;
+  if (!value.startsWith("https://")) return false;
+  try {
+    const url = new URL(value);
+    return Boolean(url.hostname) && !url.username && !url.password;
+  } catch {
+    return false;
+  }
+}).transform(value => value || null);
+
 export const productDetailsSchema = z.object({
   name: z.string().trim().min(1).max(120),
   summary: z.string().trim().min(1).max(1000),

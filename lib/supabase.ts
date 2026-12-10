@@ -39,10 +39,13 @@ export async function authDatabase(canWriteCookies = false) {
 
 export async function isAdmin(canWriteCookies = false) {
   const email = process.env.TPLACE_ADMIN_EMAIL?.trim().toLowerCase();
-  const client = await authDatabase(canWriteCookies);
-  if (!client || !email) return false;
+  const user = await confirmedUser(canWriteCookies);
+  return Boolean(email && user?.email?.toLowerCase() === email);
+}
 
+export async function confirmedUser(canWriteCookies = false) {
+  const client = await authDatabase(canWriteCookies);
+  if (!client) return null;
   const { data, error } = await client.auth.getUser();
-  return !error && Boolean(data.user?.email_confirmed_at) &&
-    data.user?.email?.toLowerCase() === email;
+  return !error && data.user?.email_confirmed_at && data.user.email ? data.user : null;
 }

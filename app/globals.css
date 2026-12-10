@@ -166,7 +166,7 @@
 @media (max-width: 375px) {
   .market-logo { gap: .4rem; font-size: 1.45rem; }
   .market-logo span { width: 32px; height: 32px; }
-  .market-header-links { font-size: .8rem; }
+  .market-header-links { gap: .5rem; font-size: .75rem; }
   .market-header .market-header-explore { padding-inline: .55rem; }
   .market-header-explore span { display: none; }
 }

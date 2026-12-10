@@ -4,8 +4,8 @@ import { redirect } from "next/navigation";
 import { after } from "next/server";
 import { z } from "zod";
 import { notifyNewEnquiry } from "../lib/enquiry-email";
-import { productDetailsSchema } from "../lib/product-details";
-import { authDatabase, isAdmin, privateDatabase } from "../lib/supabase";
+import { optionalPreviewUrl, productDetailsSchema } from "../lib/product-details";
+import { authDatabase, confirmedUser, isAdmin, privateDatabase } from "../lib/supabase";
 
 export async function login(form: FormData) {
   const email = z.email().max(254).safeParse(String(form.get("email") ?? "").trim().toLowerCase());
@@ -46,9 +46,11 @@ export async function submitEnquiry(slug: string | null, _state: string, form: F
   const client = privateDatabase();
   if (!client) return "Enquiries are temporarily unavailable.";
 
-  const { data: result, error } = await client.rpc("submit_product_enquiry", {
+  const user = await confirmedUser(true);
+  const { data: result, error } = await client.rpc("submit_marketplace_enquiry", {
     product_slug: slug, customer_name: data.data.name, customer_email: data.data.email,
     customer_company: data.data.company || null, customer_message: data.data.message,
+    buyer_user: user?.email?.toLowerCase() === data.data.email.toLowerCase() ? user.id : null,
   });
   if (error) return "Your enquiry could not be saved. Try again shortly.";
   if (result === "rate_limited") return "Too many enquiries from this email. Try again later.";
@@ -56,17 +58,6 @@ export async function submitEnquiry(slug: string | null, _state: string, form: F
   if (slug !== null) after(() => notifyNewEnquiry(slug));
   return "saved";
 }
-
-const optionalPreviewUrl = z.string().trim().max(2048).refine((value) => {
-  if (!value) return true;
-  if (!value.startsWith("https://")) return false;
-  try {
-    const url = new URL(value);
-    return Boolean(url.hostname) && !url.username && !url.password;
-  } catch {
-    return false;
-  }
-}).transform((value) => value || null);
 
 export async function createProduct(form: FormData) {
   if (!(await isAdmin(true))) redirect("/admin/login");
@@ -79,7 +70,7 @@ export async function createProduct(form: FormData) {
   }).safeParse(Object.fromEntries(form));
   const client = privateDatabase();
   if (!product.success || !client) redirect("/admin?view=products&error=product#new-product");
-  const { data: owner, error: ownerError } = await client.from("catalog_owners").select("id").eq("name", "tplace").single();
+  const { data: owner, error: ownerError } = await client.from("catalog_owners").select("id").eq("name", "tplace").is("user_id", null).single();
   if (ownerError) redirect("/admin?view=products&error=product#new-product");
   const { error } = await client.from("products").insert({ ...product.data, owner_id: owner.id });
   redirect(error ? "/admin?view=products&error=product#new-product" : "/admin?view=products&saved=created");

@@ -10,15 +10,16 @@ const listFields = [
   ["supported_formats", "Supported formats"],
 ] as const;
 
-export function ProductDetailsForm({ product, categories, subcategories }: {
+export function ProductDetailsForm({ product, categories, subcategories, sellerAction }: {
   product: ProductDetails & { id: string };
   categories: { id: string; name: string }[];
   subcategories: CatalogSubcategory[];
+  sellerAction?: (form: FormData) => Promise<void>;
 }) {
   return (
     <details className="w-full rounded-xl border border-ink/10 bg-paper/50 p-4">
       <summary className="cursor-pointer font-semibold">Edit product details</summary>
-      <form action={updateProductDetails} className="mt-4 grid gap-4 sm:grid-cols-2">
+      <form action={sellerAction ?? updateProductDetails} className="mt-4 grid gap-4 sm:grid-cols-2">
         <input type="hidden" name="id" value={product.id} />
         <label>Product name<input name="name" defaultValue={product.name} maxLength={120} required className="field" /></label>
         <CatalogCategoryFields key={`${product.category_id}:${product.subcategory_slug ?? ""}`}
@@ -34,7 +35,7 @@ export function ProductDetailsForm({ product, categories, subcategories }: {
           <textarea name="changelog" defaultValue={product.changelog} maxLength={12000} rows={6}
             placeholder="List release versions, dates, and changes, newest first" className="field" />
         </label>
-        <label>Author<input name="author" defaultValue={product.author} maxLength={120} required className="field" /></label>
+        {!sellerAction && <label>Author<input name="author" defaultValue={product.author} maxLength={120} required className="field" /></label>}
         <label>Version<input name="version" defaultValue={product.version} maxLength={40} className="field" /></label>
         {listFields.map(([field, label]) => (
           <label key={field}>{label}
@@ -51,10 +52,10 @@ export function ProductDetailsForm({ product, categories, subcategories }: {
         <label>Currency code
           <input name="price_currency" defaultValue={product.price_currency ?? "INR"} maxLength={3} pattern="[A-Za-z]{3}" className="field uppercase" />
         </label>
-        <label className="flex items-start gap-2 sm:col-span-2">
+        {!sellerAction && <label className="flex items-start gap-2 sm:col-span-2">
           <input type="checkbox" name="featured" defaultChecked={product.featured} className="mt-1" />
           <span>Feature on the homepage when published</span>
-        </label>
+        </label>}
         <button className="action justify-self-start">Save product details</button>
       </form>
     </details>
