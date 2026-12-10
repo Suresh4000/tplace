@@ -1,41 +1,45 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { isAdmin, privateDatabase } from "../../lib/supabase";
-import { createProduct, logout, updateEnquiry, updateProductPreview, updateProductStatus } from "../actions";
+import { createProduct, logout, updateProductPreview, updateProductStatus } from "../actions";
+import type { InboxParams } from "../../lib/enquiry-inbox";
 import { ScreenshotUpload } from "./screenshot-upload";
 import { ProductDetailsForm } from "./product-details-form";
 import { CatalogTaxonomy } from "./catalog-taxonomy";
+import { EnquiryInbox } from "./enquiry-inbox";
 
 export const dynamic = "force-dynamic";
 
-const statuses = { new: "New", contacted: "Contacted", in_discussion: "In discussion", converted: "Converted", closed: "Closed" };
 const productStatuses = { draft: "Draft", published: "Published", unpublished: "Unpublished", archived: "Archived" };
 const actionErrors: Record<string, string> = {
-  update: "Could not update the enquiry.",
   preview: "Could not save the preview. Enter a valid HTTPS URL or leave the field blank.",
   product: "Could not save the product. Check the fields, use a unique slug, and provide an HTTPS URL for any preview.",
   details: "Could not save the product details. Check the field lengths, list entries, price, and currency code.",
   status: "Could not update the product status.",
 };
 
-export default async function Admin({ searchParams }: { searchParams: Promise<{ error?: string; saved?: string }> }) {
+export default async function Admin({ searchParams }: { searchParams: Promise<InboxParams> }) {
   if (!(await isAdmin())) redirect("/admin/login");
   const client = privateDatabase();
-  const { error: actionError, saved } = await searchParams;
+  const params = await searchParams;
+  const actionError = typeof params.error === "string" ? params.error : undefined;
+  const saved = typeof params.saved === "string" ? params.saved : undefined;
   if (!client) return <main className="p-8">Admin database access is not configured.</main>;
 
-  const [categories, products, enquiries, subcategories] = await Promise.all([
+  const [categories, products, subcategories] = await Promise.all([
     client.from("categories").select("id,slug,name").order("name"),
     client.from("products").select("id,name,slug,status,preview_url,category_id,subcategory_slug,summary,description,documentation,changelog,author,version,technologies,included_files,features,supported_formats,license_info,price_amount,price_currency,featured,screenshots:product_screenshots(id,alt_text)").order("name"),
-    client.from("enquiries").select("id,name,email,company,message,status,created_at,product:products(name)").order("created_at", { ascending: false }).limit(50),
     client.from("subcategories").select("category_id,slug,name").order("name"),
   ]);
 
   return (
     <main className="mx-auto grid max-w-4xl gap-8 px-5 py-8">
-      <header className="flex items-center justify-between">
+      <header className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-3xl font-bold">tplace admin</h1>
-        <form action={logout}><button className="action">Sign out</button></form>
+        <div className="flex flex-wrap items-center gap-4">
+          <Link href="#enquiries" className="underline">Enquiry inbox</Link>
+          <form action={logout}><button className="action">Sign out</button></form>
+        </div>
       </header>
       {actionError && Object.hasOwn(actionErrors, actionError) && <p role="alert">{actionErrors[actionError]}</p>}
       {saved === "product" && <p role="status">Product details saved.</p>}
@@ -87,24 +91,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
           </ul>
         </>}
       </section>
-      <section className="grid gap-4">
-        <h2 className="text-2xl font-bold">Recent enquiries</h2>
-        {enquiries.error && <p role="alert">Could not load enquiries.</p>}
-        {enquiries.data?.length === 0 && <p>No enquiries yet.</p>}
-        {enquiries.data?.map(enquiry => <article key={enquiry.id} className="grid gap-2 rounded-2xl bg-white p-6">
-          <h3 className="text-lg font-bold">{enquiry.name} · {(enquiry.product as unknown as { name: string } | null)?.name ?? "General enquiry"}</h3>
-          <a className="underline" href={`mailto:${encodeURIComponent(enquiry.email)}`}>{enquiry.email}</a>
-          {enquiry.company && <p>{enquiry.company}</p>}
-          <p className="whitespace-pre-wrap wrap-anywhere">{enquiry.message}</p>
-          <form action={updateEnquiry} className="flex flex-wrap items-end gap-3">
-            <input type="hidden" name="id" value={enquiry.id} />
-            <label>Status<select name="status" defaultValue={enquiry.status} className="field">
-              {Object.entries(statuses).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-            </select></label>
-            <button className="action">Update status</button>
-          </form>
-        </article>)}
-      </section>
+      <EnquiryInbox client={client} params={params} />
     </main>
   );
 }

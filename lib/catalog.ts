@@ -2,6 +2,7 @@ import { cache } from "react";
 import { notFound } from "next/navigation";
 import samples from "../catalog-samples.json";
 import { publicDatabase } from "./supabase";
+import { containsPattern } from "./postgrest-search";
 
 export type CatalogCategory = { id: string; slug: string; name: string };
 export type CatalogSubcategory = { category_id: string; slug: string; name: string };
@@ -103,9 +104,7 @@ export async function loadCatalogProducts({
   if (previewOnly) request = request.not("preview_url", "is", null);
   if (featured !== undefined) request = request.eq("featured", featured);
   if (query) {
-    // Escape LIKE metacharacters, then quote the filter value for PostgREST's OR grammar.
-    const literal = query.replace(/[\\%_*]/g, "\\$&");
-    const pattern = JSON.stringify(`%${literal}%`);
+    const pattern = containsPattern(query);
     request = request.or(`name.ilike.${pattern},summary.ilike.${pattern},description.ilike.${pattern}`);
   }
   const { data, count, error } = await request

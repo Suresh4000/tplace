@@ -57,7 +57,6 @@ export async function submitEnquiry(slug: string | null, _state: string, form: F
   return "saved";
 }
 
-const statuses = z.enum(["new", "contacted", "in_discussion", "converted", "closed"]);
 const optionalPreviewUrl = z.string().trim().max(2048).refine((value) => {
   if (!value) return true;
   if (!value.startsWith("https://")) return false;
@@ -68,16 +67,6 @@ const optionalPreviewUrl = z.string().trim().max(2048).refine((value) => {
     return false;
   }
 }).transform((value) => value || null);
-
-export async function updateEnquiry(form: FormData) {
-  if (!(await isAdmin(true))) redirect("/admin/login");
-  const id = z.uuid().safeParse(form.get("id"));
-  const status = statuses.safeParse(form.get("status"));
-  const client = privateDatabase();
-  if (!id.success || !status.success || !client) redirect("/admin?error=update");
-  const { error } = await client.from("enquiries").update({ status: status.data }).eq("id", id.data);
-  redirect(error ? "/admin?error=update" : "/admin");
-}
 
 export async function createProduct(form: FormData) {
   if (!(await isAdmin(true))) redirect("/admin/login");
