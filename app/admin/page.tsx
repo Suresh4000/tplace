@@ -4,6 +4,7 @@ import { isAdmin, privateDatabase } from "../../lib/supabase";
 import { createProduct, logout, updateProductPreview, updateProductStatus } from "../actions";
 import type { InboxParams } from "../../lib/enquiry-inbox";
 import { ScreenshotUpload } from "./screenshot-upload";
+import { ScreenshotLayout } from "./screenshot-layout";
 import { ProductDetailsForm } from "./product-details-form";
 import { CatalogTaxonomy } from "./catalog-taxonomy";
 import { EnquiryInbox } from "./enquiry-inbox";
@@ -28,7 +29,9 @@ export default async function Admin({ searchParams }: { searchParams: Promise<In
 
   const [categories, products, subcategories] = await Promise.all([
     client.from("categories").select("id,slug,name").order("name"),
-    client.from("products").select("id,name,slug,status,preview_url,category_id,subcategory_slug,summary,description,documentation,changelog,author,version,technologies,included_files,features,supported_formats,license_info,price_amount,price_currency,featured,screenshots:product_screenshots(id,alt_text)").order("name"),
+    client.from("products").select("id,name,slug,status,preview_url,category_id,subcategory_slug,summary,description,documentation,changelog,author,version,technologies,included_files,features,supported_formats,license_info,price_amount,price_currency,featured,screenshots:product_screenshots(id,alt_text,is_cover)").order("name")
+      .order("sort_position", { referencedTable: "screenshots", nullsFirst: false })
+      .order("created_at", { referencedTable: "screenshots" }).order("id", { referencedTable: "screenshots" }),
     client.from("subcategories").select("category_id,slug,name").order("name"),
   ]);
 
@@ -81,9 +84,10 @@ export default async function Admin({ searchParams }: { searchParams: Promise<In
               </form>
               <div className="grid w-full gap-2">
                 {product.screenshots.length > 0 && (
-                  <ul className="list-inside list-disc">
-                    {product.screenshots.map(screenshot => <li key={screenshot.id}>{screenshot.alt_text}</li>)}
-                  </ul>
+                  <ScreenshotLayout
+                    key={product.screenshots.map(shot => `${shot.id}:${shot.is_cover}`).join(",")}
+                    productId={product.id} screenshots={product.screenshots}
+                    feedback={params.screenshotProduct === product.id && typeof params.screenshotLayout === "string" ? params.screenshotLayout : undefined} />
                 )}
                 <ScreenshotUpload productId={product.id} />
               </div>

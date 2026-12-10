@@ -4,8 +4,8 @@ import { useState } from "react";
 
 type Screenshot = { id: string; alt_text: string };
 
-export function ScreenshotGallery({ screenshots }: { screenshots: Screenshot[] }) {
-  const [selectedId, setSelectedId] = useState(screenshots[0]?.id);
+export function ScreenshotGallery({ screenshots, coverId }: { screenshots: Screenshot[]; coverId?: string }) {
+  const [selectedId, setSelectedId] = useState(coverId ?? screenshots[0]?.id);
   const index = Math.max(0, screenshots.findIndex(screenshot => screenshot.id === selectedId));
   const selected = screenshots[index];
   if (!selected) return null;

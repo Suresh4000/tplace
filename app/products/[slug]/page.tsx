@@ -53,10 +53,12 @@ export default async function Product({ params }: ProductPageProps) {
   if (!client) notFound();
   const [categories, screenshots, related] = await Promise.all([
     loadCatalogCategories(),
-    client.from("product_screenshots").select("id,alt_text").eq("product_id", product.id).order("created_at").order("id"),
+    client.from("product_screenshots").select("id,alt_text,is_cover").eq("product_id", product.id)
+      .order("sort_position", { nullsFirst: false }).order("created_at").order("id"),
     loadRelatedProducts(product),
   ]);
   if (screenshots.error) throw new Error("Could not load product screenshots.");
+  const cover = screenshots.data.find(screenshot => screenshot.is_cover);
   const category = categories.find(item => item.id === product.category_id);
   const details: { title: string; items: string[] }[] = [
     { title: "Technologies used", items: product.technologies },
@@ -97,7 +99,7 @@ export default async function Product({ params }: ProductPageProps) {
               </dl>
             </aside>
             <div className="market-product-body">
-              <ScreenshotGallery key={product.slug} screenshots={screenshots.data} />
+              <ScreenshotGallery key={`${product.slug}:${cover?.id ?? ""}`} screenshots={screenshots.data} coverId={cover?.id} />
               <section id="overview" className="market-panel grid gap-3">
                 <h2>About this product</h2>
                 <p className="whitespace-pre-wrap leading-relaxed">{product.summary}</p>

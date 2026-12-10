@@ -109,6 +109,8 @@ export async function loadCatalogProducts({
   }
   const { data, count, error } = await request
     .order("name", { ascending: sort === "az" }).order("slug")
+    .order("is_cover", { referencedTable: "product_screenshots", ascending: false })
+    .order("sort_position", { referencedTable: "product_screenshots", nullsFirst: false })
     .order("created_at", { referencedTable: "product_screenshots" })
     .order("id", { referencedTable: "product_screenshots" })
     .limit(1, { referencedTable: "product_screenshots" })

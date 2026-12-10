@@ -1,10 +1,44 @@
 "use server";
 
 import { randomUUID } from "node:crypto";
+import { redirect } from "next/navigation";
 import { z } from "zod";
 import { screenshotInput, type ScreenshotInput } from "../../lib/screenshot";
 import { screenshotBucket, screenshotKey, verifyScreenshot } from "../../lib/screenshot-storage";
 import { isAdmin, privateDatabase } from "../../lib/supabase";
+
+const screenshotOrder = z.array(z.uuid()).min(1).max(1000)
+  .refine(ids => new Set(ids).size === ids.length);
+
+export async function saveScreenshotLayout(form: FormData) {
+  if (!(await isAdmin(true))) redirect("/admin/login");
+  const product = z.uuid().safeParse(form.get("productId"));
+  if (!product.success) redirect("/admin");
+  const target = `/admin?screenshotProduct=${product.data}`;
+  const anchor = `#screenshots-${product.data}`;
+  const layout = z.object({
+    expectedOrder: screenshotOrder,
+    expectedCover: z.uuid().nullable(),
+    order: screenshotOrder,
+    cover: z.uuid(),
+  }).safeParse({
+    expectedOrder: form.getAll("expectedOrder"),
+    expectedCover: form.get("expectedCover") || null,
+    order: form.getAll("order"),
+    cover: form.get("cover"),
+  });
+  const client = privateDatabase();
+  if (!layout.success || !client) redirect(`${target}&screenshotLayout=error${anchor}`);
+  const { data, error } = await client.rpc("save_screenshot_layout", {
+    target_product: product.data,
+    expected_order: layout.data.expectedOrder,
+    expected_cover: layout.data.expectedCover,
+    new_order: layout.data.order,
+    new_cover: layout.data.cover,
+  });
+  const result = error ? "error" : data === true ? "saved" : "stale";
+  redirect(`${target}&screenshotLayout=${result}${anchor}`);
+}
 
 export async function prepareScreenshot(input: ScreenshotInput) {
   if (!(await isAdmin(true))) return { error: "Sign in to upload a screenshot." };
