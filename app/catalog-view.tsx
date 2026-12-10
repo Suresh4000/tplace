@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { productPriceLabel } from "../lib/product-details";
 import { MarketHeader, StorefrontFooter } from "./storefront-shell";
 import { CatalogCategoryFields } from "./catalog-category-fields";
+import { ExploreFilterPanel } from "./explore-filter-panel";
 import {
   catalogPageSize, loadCatalogCategories, loadCatalogProducts, loadCatalogSubcategories, readCatalogFilters,
   type CatalogCategory, type CatalogParams, type CatalogProduct,
@@ -61,6 +62,9 @@ export async function CatalogView({ params, categorySlug }: { params: CatalogPar
   });
   const path = categorySlug ? `/categories/${categorySlug}` : "/explore";
   const pageCount = Math.ceil(count / catalogPageSize);
+  const activeCount = [
+    filters.query, category && !categorySlug, subcategory, filters.pricing, filters.previewOnly, filters.sort === "za",
+  ].filter(Boolean).length;
 
   function pageHref(page: number) {
     const query = new URLSearchParams();
@@ -81,39 +85,41 @@ export async function CatalogView({ params, categorySlug }: { params: CatalogPar
         <p className="market-breadcrumb"><Link href="/">Home</Link> / {categorySlug ? <><Link href="/explore">Explore</Link> / {category?.name}</> : "Explore"}</p>
         <h1>{categorySlug ? category?.name : "Explore digital assets"}</h1>
         <div className="market-browse-grid">
-          <form action={path} method="get" aria-label="Filter products" className="market-panel market-filters">
-            <h2>Filters</h2>
-            <label className="grow text-sm font-semibold">
-              Search
-              <input type="search" name="q" defaultValue={filters.query} maxLength={100} placeholder="Product name or description" className="field font-normal" />
-            </label>
-            <CatalogCategoryFields key={`${category?.slug ?? ""}:${subcategory?.slug ?? ""}`}
-              categories={categoryOptions} subcategories={subcategoryOptions}
-              initialCategory={category?.slug ?? ""} initialSubcategory={subcategory?.slug ?? ""} fixed={Boolean(categorySlug)} />
-            <label className="text-sm font-semibold">
-              Pricing
-              <select name="pricing" defaultValue={filters.pricing ?? ""} className="field font-normal">
-                <option value="">Any pricing</option>
-                <option value="listed">Listed price</option>
-                <option value="enquiry">Enquire for pricing</option>
-              </select>
-            </label>
-            <label className="flex items-center gap-2 text-sm font-semibold">
-              <input type="checkbox" name="preview" value="1" defaultChecked={filters.previewOnly} /> Live preview available
-            </label>
-            <label className="text-sm font-semibold">
-              Sort by
-              <select name="sort" defaultValue={filters.sort} className="field font-normal">
-                <option value="az">Name A–Z</option>
-                <option value="za">Name Z–A</option>
-              </select>
-            </label>
-            <button type="submit" className="market-button">Apply filters</button>
-          </form>
+          <ExploreFilterPanel activeCount={activeCount}>
+            <form action={path} method="get" aria-label="Filter products" className="market-panel market-filters">
+              <h2>Filters</h2>
+              <label className="grow text-sm font-semibold">
+                Search
+                <input type="search" name="q" defaultValue={filters.query} maxLength={100} placeholder="Product name or description" className="field font-normal" />
+              </label>
+              <CatalogCategoryFields key={`${category?.slug ?? ""}:${subcategory?.slug ?? ""}`}
+                categories={categoryOptions} subcategories={subcategoryOptions}
+                initialCategory={category?.slug ?? ""} initialSubcategory={subcategory?.slug ?? ""} fixed={Boolean(categorySlug)} />
+              <label className="text-sm font-semibold">
+                Pricing
+                <select name="pricing" defaultValue={filters.pricing ?? ""} className="field font-normal">
+                  <option value="">Any pricing</option>
+                  <option value="listed">Listed price</option>
+                  <option value="enquiry">Enquire for pricing</option>
+                </select>
+              </label>
+              <label className="flex items-center gap-2 text-sm font-semibold">
+                <input type="checkbox" name="preview" value="1" defaultChecked={filters.previewOnly} /> Live preview available
+              </label>
+              <label className="text-sm font-semibold">
+                Sort by
+                <select name="sort" defaultValue={filters.sort} className="field font-normal">
+                  <option value="az">Name A–Z</option>
+                  <option value="za">Name Z–A</option>
+                </select>
+              </label>
+              <button type="submit" className="market-button">Apply filters</button>
+            </form>
+          </ExploreFilterPanel>
           <section aria-labelledby="catalog-results" className="min-w-0">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-              <h2 id="catalog-results" className="text-xl font-bold">{count} {count === 1 ? "product" : "products"}{isSample ? " in the sample catalog" : ""}</h2>
-              {(filters.query || (category && !categorySlug) || subcategory || filters.pricing || filters.previewOnly || filters.sort === "za") &&
+              <h2 id="catalog-results" className="text-xl font-bold wrap-anywhere">{count} {count === 1 ? "product" : "products"}{isSample ? " in the sample catalog" : ""}{filters.query && ` for “${filters.query}”`}</h2>
+              {activeCount > 0 &&
                 <Link href={path} className="text-sm font-semibold underline underline-offset-4">Clear filters</Link>}
             </div>
             {products.length > 0 ? <CatalogCards products={products} categories={categories} isSample={isSample} list /> : (
