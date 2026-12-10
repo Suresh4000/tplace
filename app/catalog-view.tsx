@@ -128,7 +128,10 @@ export async function CatalogView({ params, categorySlug }: { params: CatalogPar
               {activeCount > 0 &&
                 <Link href={path} className="text-sm font-semibold underline underline-offset-4">Clear filters</Link>}
             </div>
-            {products.length > 0 ? <CatalogCards products={products} categories={categories} isSample={isSample} list /> : (
+            {products.length > 0 ? (
+              <CatalogCards products={products} categories={categories} isSample={isSample}
+                list={!categorySlug} editorial={Boolean(categorySlug)} />
+            ) : (
               <p className="rounded-xl border border-ink/10 bg-white p-6">
                 {filters.page > 1 ? "This page has no products." : "No products match the current selection."}
               </p>

@@ -14,10 +14,11 @@ function MarketLogo() {
   return <Link href="/" className="market-logo" aria-label="tplace home"><span aria-hidden="true">✦</span>tplace</Link>;
 }
 
-export function MarketHeader({ categories, active, query = "" }: {
+export function MarketHeader({ categories, active, query = "", showCategoryBar = true }: {
   categories?: CatalogCategory[];
   active?: string;
   query?: string;
+  showCategoryBar?: boolean;
 }) {
   return (
     <header className="market-header">
@@ -36,7 +37,7 @@ export function MarketHeader({ categories, active, query = "" }: {
           </Link>
         </nav>
       </div>
-      <div className="market-category-bar">
+      {showCategoryBar && <div className="market-category-bar">
         <nav className="market-width market-taxonomy" aria-label="Asset categories">
           {categories?.length ? categories.map(category => <Link key={category.id} href={`/categories/${category.slug}`}
             aria-current={active === category.slug ? "page" : undefined}>
@@ -44,7 +45,7 @@ export function MarketHeader({ categories, active, query = "" }: {
             <span>{category.name}</span>
           </Link>) : <Link href="/#categories"><span className="market-nav-icon" aria-hidden="true">◇</span>Browse by category</Link>}
         </nav>
-      </div>
+      </div>}
     </header>
   );
 }
