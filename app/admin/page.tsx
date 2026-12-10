@@ -23,10 +23,11 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
   const { error: actionError, saved } = await searchParams;
   if (!client) return <main className="p-8">Admin database access is not configured.</main>;
 
-  const [categories, products, enquiries] = await Promise.all([
+  const [categories, products, enquiries, subcategories] = await Promise.all([
     client.from("categories").select("id,name").order("name"),
-    client.from("products").select("id,name,slug,status,preview_url,category_id,summary,description,author,version,technologies,included_files,features,supported_formats,license_info,price_amount,price_currency,featured,screenshots:product_screenshots(id,alt_text)").order("name"),
+    client.from("products").select("id,name,slug,status,preview_url,category_id,subcategory_slug,summary,description,author,version,technologies,included_files,features,supported_formats,license_info,price_amount,price_currency,featured,screenshots:product_screenshots(id,alt_text)").order("name"),
     client.from("enquiries").select("id,name,email,company,message,status,created_at,product:products(name)").order("created_at", { ascending: false }).limit(50),
+    client.from("subcategories").select("category_id,slug,name").order("name"),
   ]);
 
   return (
@@ -40,7 +41,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
       {saved === "status" && <p role="status">Product status saved.</p>}
       <section className="grid gap-4 rounded-2xl bg-white p-6">
         <h2 className="text-2xl font-bold">Products</h2>
-        {categories.error || products.error ? <p role="alert">Could not load the catalog.</p> : <>
+        {categories.error || products.error || subcategories.error ? <p role="alert">Could not load the catalog.</p> : <>
           <form action={createProduct} className="grid gap-3">
             <label>Name<input name="name" required maxLength={120} className="field" /></label>
             <label>URL slug<input name="slug" required maxLength={120} pattern="[a-z0-9]+(-[a-z0-9]+)*" className="field" /></label>
@@ -62,7 +63,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
                 </label>
                 <button className="action">Update product status</button>
               </form>
-              <ProductDetailsForm product={product} categories={categories.data} />
+              <ProductDetailsForm product={product} categories={categories.data} subcategories={subcategories.data} />
               <form action={updateProductPreview} className="flex w-full flex-wrap items-end gap-3">
                 <input type="hidden" name="id" value={product.id} />
                 <label className="min-w-52 flex-1">Preview URL for {product.name}

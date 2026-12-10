@@ -1,5 +1,7 @@
 import type { ProductDetails } from "../../lib/product-details";
 import { updateProductDetails } from "../actions";
+import { CatalogCategoryFields } from "../catalog-category-fields";
+import type { CatalogSubcategory } from "../../lib/catalog";
 
 const listFields = [
   ["technologies", "Technologies used"],
@@ -8,9 +10,10 @@ const listFields = [
   ["supported_formats", "Supported formats"],
 ] as const;
 
-export function ProductDetailsForm({ product, categories }: {
+export function ProductDetailsForm({ product, categories, subcategories }: {
   product: ProductDetails & { id: string };
   categories: { id: string; name: string }[];
+  subcategories: CatalogSubcategory[];
 }) {
   return (
     <details className="w-full rounded-xl border border-ink/10 bg-paper/50 p-4">
@@ -18,11 +21,9 @@ export function ProductDetailsForm({ product, categories }: {
       <form action={updateProductDetails} className="mt-4 grid gap-4 sm:grid-cols-2">
         <input type="hidden" name="id" value={product.id} />
         <label>Product name<input name="name" defaultValue={product.name} maxLength={120} required className="field" /></label>
-        <label>Category
-          <select name="category_id" defaultValue={product.category_id} required className="field">
-            {categories.map(category => <option key={category.id} value={category.id}>{category.name}</option>)}
-          </select>
-        </label>
+        <CatalogCategoryFields key={`${product.category_id}:${product.subcategory_slug ?? ""}`}
+          categories={categories} subcategories={subcategories} initialCategory={product.category_id}
+          initialSubcategory={product.subcategory_slug ?? ""} admin />
         <label className="sm:col-span-2">Short description<textarea name="summary" defaultValue={product.summary} maxLength={1000} required className="field" /></label>
         <label className="sm:col-span-2">Full description<textarea name="description" defaultValue={product.description} maxLength={8000} rows={5} className="field" /></label>
         <label>Author<input name="author" defaultValue={product.author} maxLength={120} required className="field" /></label>

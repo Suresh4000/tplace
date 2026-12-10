@@ -46,7 +46,8 @@
       "version": "1.0.0",
       "author": "tplace",
       "featured": true,
-      "status": "draft"
+      "status": "draft",
+      "subcategory": "ui-kits"
     },
     {
       "name": "Launchpad Landing Kit",
@@ -80,7 +81,8 @@
       "version": "1.0.0",
       "author": "tplace",
       "featured": false,
-      "status": "draft"
+      "status": "draft",
+      "subcategory": "landing-pages"
     },
     {
       "name": "Fieldwork Studio",
@@ -109,7 +111,8 @@
       "version": "1.0.0",
       "author": "tplace",
       "featured": false,
-      "status": "draft"
+      "status": "draft",
+      "subcategory": "wordpress-themes"
     },
     {
       "name": "Everyday Interface Icons",
@@ -138,7 +141,70 @@
       "version": "1.0.0",
       "author": "tplace",
       "featured": false,
-      "status": "draft"
+      "status": "draft",
+      "subcategory": "icons"
+    }
+  ],
+  "subcategories": [
+    {
+      "category_id": "figma-design-files",
+      "slug": "ui-kits",
+      "name": "UI kits"
+    },
+    {
+      "category_id": "figma-design-files",
+      "slug": "design-systems",
+      "name": "Design systems"
+    },
+    {
+      "category_id": "figma-design-files",
+      "slug": "wireframes-prototypes",
+      "name": "Wireframes & prototypes"
+    },
+    {
+      "category_id": "code-templates",
+      "slug": "landing-pages",
+      "name": "Landing pages"
+    },
+    {
+      "category_id": "code-templates",
+      "slug": "dashboard-templates",
+      "name": "Dashboard templates"
+    },
+    {
+      "category_id": "code-templates",
+      "slug": "website-starters",
+      "name": "Website starters"
+    },
+    {
+      "category_id": "wordpress-templates",
+      "slug": "wordpress-themes",
+      "name": "WordPress themes"
+    },
+    {
+      "category_id": "wordpress-templates",
+      "slug": "elementor-templates",
+      "name": "Elementor templates"
+    },
+    {
+      "category_id": "wordpress-templates",
+      "slug": "block-patterns",
+      "name": "Block patterns"
+    },
+    {
+      "category_id": "images-and-graphics",
+      "slug": "icons",
+      "name": "Icons"
+    },
+    {
+      "category_id": "images-and-graphics",
+      "slug": "illustrations",
+      "name": "Illustrations"
+    },
+    {
+      "category_id": "images-and-graphics",
+      "slug": "mockups",
+      "name": "Mockups"
     }
   ]
 }

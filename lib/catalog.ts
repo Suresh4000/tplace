@@ -4,6 +4,7 @@ import samples from "../catalog-samples.json";
 import { publicDatabase } from "./supabase";
 
 export type CatalogCategory = { id: string; slug: string; name: string };
+export type CatalogSubcategory = { category_id: string; slug: string; name: string };
 export type CatalogProduct = {
   slug: string;
   name: string;
@@ -22,9 +23,15 @@ export const catalogPageSize = 12;
 
 export function readCatalogFilters(params: CatalogParams) {
   const page = Number(first(params.page));
+  const rawPricing = first(params.pricing);
+  const pricing: "listed" | "enquiry" | undefined = rawPricing === "listed" || rawPricing === "enquiry"
+    ? rawPricing : undefined;
   return {
     query: first(params.q)?.trim().slice(0, 100) ?? "",
     categorySlug: first(params.category)?.trim().slice(0, 100) ?? "",
+    subcategorySlug: first(params.subcategory)?.trim().slice(0, 100) ?? "",
+    pricing,
+    previewOnly: first(params.preview) === "1",
     sort: first(params.sort) === "za" ? "za" as const : "az" as const,
     page: Number.isSafeInteger(page) && page > 0 ? Math.min(page, 100_000) : 1,
   };
@@ -44,10 +51,20 @@ export const loadCatalogCategories = cache(async (): Promise<CatalogCategory[]> 
   return data;
 });
 
+export async function loadCatalogSubcategories(): Promise<CatalogSubcategory[]> {
+  const client = catalogDatabase();
+  if (!client) return samples.subcategories;
+  const { data, error } = await client.from("subcategories").select("category_id,slug,name").order("name");
+  if (error) throw new Error("Could not load the subcategories.");
+  return data;
+}
+
 export async function loadCatalogProducts({
-  query = "", categoryId, sort = "az", page = 1, limit = catalogPageSize, featured,
+  query = "", categoryId, subcategorySlug, pricing, previewOnly,
+  sort = "az", page = 1, limit = catalogPageSize, featured,
 }: {
-  query?: string; categoryId?: string; sort?: "az" | "za"; page?: number; limit?: number; featured?: boolean;
+  query?: string; categoryId?: string; subcategorySlug?: string; pricing?: "listed" | "enquiry";
+  previewOnly?: boolean; sort?: "az" | "za"; page?: number; limit?: number; featured?: boolean;
 } = {}): Promise<{ products: CatalogProduct[]; count: number; isSample: boolean }> {
   const client = catalogDatabase();
   const start = (page - 1) * limit;
@@ -55,6 +72,9 @@ export async function loadCatalogProducts({
     const term = query.toLowerCase();
     const filtered = samples.products.filter(product => (
       (!categoryId || product.category === categoryId) &&
+      (!subcategorySlug || product.subcategory === subcategorySlug) &&
+      (!pricing || product.pricingMode === pricing) &&
+      (!previewOnly || Boolean(product.previewUrl)) &&
       (featured === undefined || product.featured === featured) &&
       [product.name, product.description].some(text => text.toLowerCase().includes(term))
     )).sort((a, b) => (sort === "za" ? b.name.localeCompare(a.name) : a.name.localeCompare(b.name)));
@@ -75,6 +95,10 @@ export async function loadCatalogProducts({
     .select("slug,name,summary,author,preview_url,category_id,price_amount,price_currency,product_screenshots(id,alt_text)", { count: "exact" })
     .eq("status", "published");
   if (categoryId) request = request.eq("category_id", categoryId);
+  if (subcategorySlug) request = request.eq("subcategory_slug", subcategorySlug);
+  if (pricing === "listed") request = request.not("price_amount", "is", null);
+  if (pricing === "enquiry") request = request.is("price_amount", null);
+  if (previewOnly) request = request.not("preview_url", "is", null);
   if (featured !== undefined) request = request.eq("featured", featured);
   if (query) {
     // Escape LIKE metacharacters, then quote the filter value for PostgREST's OR grammar.

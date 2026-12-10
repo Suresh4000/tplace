@@ -2,8 +2,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { productPriceLabel } from "../lib/product-details";
 import { MarketHeader, StorefrontFooter } from "./storefront-shell";
+import { CatalogCategoryFields } from "./catalog-category-fields";
 import {
-  catalogPageSize, loadCatalogCategories, loadCatalogProducts, readCatalogFilters,
+  catalogPageSize, loadCatalogCategories, loadCatalogProducts, loadCatalogSubcategories, readCatalogFilters,
   type CatalogCategory, type CatalogParams, type CatalogProduct,
 } from "../lib/catalog";
 
@@ -43,13 +44,20 @@ export function CatalogCards({
 }
 
 export async function CatalogView({ params, categorySlug }: { params: CatalogParams; categorySlug?: string }) {
-  const categories = await loadCatalogCategories();
+  const [categories, subcategories] = await Promise.all([loadCatalogCategories(), loadCatalogSubcategories()]);
   const filters = readCatalogFilters(params);
   const category = categories.find(item => item.slug === (categorySlug ?? filters.categorySlug));
   if (categorySlug && !category) notFound();
+  const subcategory = subcategories.find(item => item.slug === filters.subcategorySlug &&
+    (!category || item.category_id === category.id));
+  const categoryOptions = categories.map(item => ({ id: item.slug, name: item.name }));
+  const subcategoryOptions = subcategories.flatMap(item => {
+    const parent = categories.find(parent => parent.id === item.category_id);
+    return parent ? [{ ...item, category_id: parent.slug }] : [];
+  });
 
   const { products, count, isSample } = await loadCatalogProducts({
-    ...filters, categoryId: category?.id,
+    ...filters, categoryId: category?.id, subcategorySlug: subcategory?.slug,
   });
   const path = categorySlug ? `/categories/${categorySlug}` : "/explore";
   const pageCount = Math.ceil(count / catalogPageSize);
@@ -59,6 +67,9 @@ export async function CatalogView({ params, categorySlug }: { params: CatalogPar
     if (filters.query) query.set("q", filters.query);
     if (filters.sort === "za") query.set("sort", "za");
     if (!categorySlug && category) query.set("category", category.slug);
+    if (subcategory) query.set("subcategory", subcategory.slug);
+    if (filters.pricing) query.set("pricing", filters.pricing);
+    if (filters.previewOnly) query.set("preview", "1");
     if (page > 1) query.set("page", String(page));
     return query.size ? `${path}?${query}` : path;
   }
@@ -76,15 +87,20 @@ export async function CatalogView({ params, categorySlug }: { params: CatalogPar
               Search
               <input type="search" name="q" defaultValue={filters.query} maxLength={100} placeholder="Product name or description" className="field font-normal" />
             </label>
-            {!categorySlug && (
-              <label className="text-sm font-semibold">
-                Category
-                <select name="category" defaultValue={category?.slug ?? ""} className="field font-normal">
-                  <option value="">All categories</option>
-                  {categories.map(item => <option key={item.id} value={item.slug}>{item.name}</option>)}
-                </select>
-              </label>
-            )}
+            <CatalogCategoryFields key={`${category?.slug ?? ""}:${subcategory?.slug ?? ""}`}
+              categories={categoryOptions} subcategories={subcategoryOptions}
+              initialCategory={category?.slug ?? ""} initialSubcategory={subcategory?.slug ?? ""} fixed={Boolean(categorySlug)} />
+            <label className="text-sm font-semibold">
+              Pricing
+              <select name="pricing" defaultValue={filters.pricing ?? ""} className="field font-normal">
+                <option value="">Any pricing</option>
+                <option value="listed">Listed price</option>
+                <option value="enquiry">Enquire for pricing</option>
+              </select>
+            </label>
+            <label className="flex items-center gap-2 text-sm font-semibold">
+              <input type="checkbox" name="preview" value="1" defaultChecked={filters.previewOnly} /> Live preview available
+            </label>
             <label className="text-sm font-semibold">
               Sort by
               <select name="sort" defaultValue={filters.sort} className="field font-normal">
@@ -97,7 +113,7 @@ export async function CatalogView({ params, categorySlug }: { params: CatalogPar
           <section aria-labelledby="catalog-results" className="min-w-0">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
               <h2 id="catalog-results" className="text-xl font-bold">{count} {count === 1 ? "product" : "products"}{isSample ? " in the sample catalog" : ""}</h2>
-              {(filters.query || (category && !categorySlug) || filters.sort === "za") &&
+              {(filters.query || (category && !categorySlug) || subcategory || filters.pricing || filters.previewOnly || filters.sort === "za") &&
                 <Link href={path} className="text-sm font-semibold underline underline-offset-4">Clear filters</Link>}
             </div>
             {products.length > 0 ? <CatalogCards products={products} categories={categories} isSample={isSample} list /> : (

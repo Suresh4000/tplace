@@ -9,6 +9,8 @@ export const productDetailsSchema = z.object({
   name: z.string().trim().min(1).max(120),
   summary: z.string().trim().min(1).max(1000),
   category_id: z.uuid(),
+  subcategory_slug: z.union([z.literal(""), z.string().max(100).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)])
+    .optional().transform(value => value === "" ? null : value),
   description: z.string().trim().max(8000),
   author: z.string().trim().min(1).max(120),
   version: z.string().trim().max(40),
