@@ -10,24 +10,30 @@ import {
 } from "../lib/catalog";
 
 export function CatalogCards({
-  products, categories, isSample, list = false,
-}: { products: CatalogProduct[]; categories: CatalogCategory[]; isSample: boolean; list?: boolean }) {
+  products, categories, isSample, list = false, editorial = false,
+}: { products: CatalogProduct[]; categories: CatalogCategory[]; isSample: boolean; list?: boolean; editorial?: boolean }) {
   const categoryLookup = new Map(categories.map(category => [category.id, category]));
   return (
-    <ul className={list ? "market-cards market-cards-list" : "market-cards"}>
+    <ul className={`market-cards${list ? " market-cards-list" : ""}${editorial ? " market-cards-editorial" : ""}`}>
       {products.map(product => {
         const category = categoryLookup.get(product.category_id);
         return (
-          <li key={product.slug} className="market-card">
-            {product.screenshot ? (
-              <img src={`/screenshots/${product.screenshot.id}`} alt={product.screenshot.alt_text}
-                loading="lazy" className="market-cover" />
-            ) : <div className="market-cover market-cover-default" data-category={category?.slug} aria-hidden="true"><span>✦</span></div>}
+          <li key={product.slug} className="market-card" data-category={editorial ? category?.slug : undefined}>
+            <div className="market-card-media">
+              {product.screenshot ? (
+                <img src={`/screenshots/${product.screenshot.id}`} alt={product.screenshot.alt_text}
+                  loading="lazy" className="market-cover" />
+              ) : editorial ? (
+                <div className="market-cover market-card-art" aria-hidden="true">
+                  <span /><span /><span />
+                </div>
+              ) : <div className="market-cover market-cover-default" data-category={category?.slug} aria-hidden="true"><span>✦</span></div>}
+            </div>
             <div className="market-card-body">
               <p className="market-label">{category?.name}</p>
               <h3>
                 {isSample ? product.name : (
-                  <Link href={`/products/${product.slug}`}>{product.name}</Link>
+                  <Link href={`/products/${product.slug}`}>{product.name}{editorial && <span className="market-card-arrow" aria-hidden="true">↗</span>}</Link>
                 )}
               </h3>
               <p className="market-muted">by {product.author}</p>
