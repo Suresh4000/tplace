@@ -176,6 +176,64 @@
   .market-cards-editorial .market-card { transition: none; }
   .market-cards-editorial .market-card:hover { transform: none; }
 }
+.market-cards-overlay .market-card { grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
+.market-cards-overlay .market-card-media {
+  grid-area: 1 / 1;
+  padding: 0;
+  min-height: 240px;
+  aspect-ratio: 16 / 11;
+}
+.market-cards-overlay .market-cover { height: 100%; aspect-ratio: auto; border-radius: 0; }
+.market-cards-overlay .market-card-body {
+  grid-area: 1 / 1;
+  z-index: 1;
+  align-self: stretch;
+  align-content: end;
+  grid-template-rows: none;
+  gap: .35rem;
+  padding: 2.85rem 1rem .8rem;
+  background: linear-gradient(180deg, #1a112359, #1a1123ed 50%, #1a1123);
+  color: #fff;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .2s ease;
+}
+.market-cards-overlay .market-card-body :is(.market-muted, .market-summary) { color: #ebe2f4; }
+.market-cards-overlay .market-summary { margin: 0; font-size: .85rem; }
+.market-cards-overlay .market-card-actions { border-color: #ffffff45; padding-top: .4rem; margin-top: .15rem; }
+.market-cards-overlay .market-card-body a { color: #fff; }
+.market-cards-overlay .market-card-body a:hover { color: #e4d4ff; }
+.market-cards-overlay h3 a::after { content: none; }
+.market-cards-overlay .market-card-arrow { color: #fff; border-color: #ffffff80; }
+.market-cards-overlay .market-card:hover .market-card-arrow { background: #ffffff24; }
+.market-cards-overlay .market-card:has(.market-card-body :focus-visible, .market-card-details-toggle[aria-expanded="true"]) .market-card-body {
+  opacity: 1;
+  pointer-events: auto;
+}
+.market-card-details-toggle {
+  display: none;
+  position: absolute;
+  z-index: 2;
+  inset: .45rem .45rem auto auto;
+  min-height: 44px;
+  padding: .35rem .75rem;
+  border: 1px solid #ffffff6b;
+  border-radius: 100px;
+  background: #221735;
+  color: #fff;
+  font-size: .8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+@media (hover: hover) and (min-width: 601px) {
+  .market-cards-overlay .market-card:hover .market-card-body { opacity: 1; pointer-events: auto; }
+}
+@media (hover: none), (max-width: 600px) {
+  .market-card-details-toggle { display: inline-flex; align-items: center; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .market-cards-overlay .market-card-body { transition: none; }
+}
 .market main { padding-bottom: 3rem; }
 .market-browse { padding-top: 1.7rem; }
 .market-breadcrumb { margin-bottom: .8rem; font-size: .85rem; }
