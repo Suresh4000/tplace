@@ -4,6 +4,7 @@ import { isAdmin, privateDatabase } from "../../lib/supabase";
 import { createProduct, logout, updateEnquiry, updateProductPreview, updateProductStatus } from "../actions";
 import { ScreenshotUpload } from "./screenshot-upload";
 import { ProductDetailsForm } from "./product-details-form";
+import { CatalogTaxonomy } from "./catalog-taxonomy";
 
 export const dynamic = "force-dynamic";
 
@@ -24,7 +25,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
   if (!client) return <main className="p-8">Admin database access is not configured.</main>;
 
   const [categories, products, enquiries, subcategories] = await Promise.all([
-    client.from("categories").select("id,name").order("name"),
+    client.from("categories").select("id,slug,name").order("name"),
     client.from("products").select("id,name,slug,status,preview_url,category_id,subcategory_slug,summary,description,documentation,changelog,author,version,technologies,included_files,features,supported_formats,license_info,price_amount,price_currency,featured,screenshots:product_screenshots(id,alt_text)").order("name"),
     client.from("enquiries").select("id,name,email,company,message,status,created_at,product:products(name)").order("created_at", { ascending: false }).limit(50),
     client.from("subcategories").select("category_id,slug,name").order("name"),
@@ -39,6 +40,9 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
       {actionError && Object.hasOwn(actionErrors, actionError) && <p role="alert">{actionErrors[actionError]}</p>}
       {saved === "product" && <p role="status">Product details saved.</p>}
       {saved === "status" && <p role="status">Product status saved.</p>}
+      {categories.error || subcategories.error
+        ? <p role="alert">Could not load categories and subcategories.</p>
+        : <CatalogTaxonomy categories={categories.data} subcategories={subcategories.data} saved={saved} error={actionError} />}
       <section className="grid gap-4 rounded-2xl bg-white p-6">
         <h2 className="text-2xl font-bold">Products</h2>
         {categories.error || products.error || subcategories.error ? <p role="alert">Could not load the catalog.</p> : <>
