@@ -13,9 +13,12 @@ export async function notifyNewEnquiry(productSlug: string | null) {
     return;
   }
 
+  let deadline: ReturnType<typeof setTimeout> | undefined;
   try {
     const transport = nodemailer.createTransport({
-      service: "gmail",
+      host: "smtp.gmail.com",
+      port: 587,
+      requireTLS: true,
       auth: { user: sender, pass: password },
       connectionTimeout: 5_000,
       greetingTimeout: 5_000,
@@ -27,12 +30,17 @@ export async function notifyNewEnquiry(productSlug: string | null) {
       ? "A visitor submitted an enquiry through the Contact page."
       : `A visitor submitted an enquiry for ${productSlug}.`;
     const inboxUrl = new URL("/admin?view=enquiries", siteOrigin);
-    const mail = await transport.sendMail({
+    const timeout = new Promise<never>((_, reject) => {
+      deadline = setTimeout(() => {
+        reject(Object.assign(new Error("Enquiry SMTP deadline exceeded"), { code: "ETIMEDOUT" }));
+      }, 15_000);
+    });
+    const mail = await Promise.race([timeout, transport.sendMail({
       from: { name: "tplace", address: sender },
       to: recipient,
       subject: `New tplace ${enquiryType} enquiry [${reference}]`,
       text: `${description}\n\nOpen the admin inbox to read it and reply:\n${inboxUrl.href}`,
-    });
+    })]);
     if (!mail.accepted.length) {
       console.error("tplace enquiry email rejected by SMTP", { reference, messageId: mail.messageId });
       return;
@@ -45,5 +53,7 @@ export async function notifyNewEnquiry(productSlug: string | null) {
       code: smtpError?.code ?? "unknown",
       responseCode: smtpError?.responseCode,
     });
+  } finally {
+    clearTimeout(deadline);
   }
 }
