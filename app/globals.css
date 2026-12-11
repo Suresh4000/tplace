@@ -154,35 +154,71 @@
   background: repeating-linear-gradient(to bottom, var(--art-light) 0 2px, transparent 2px 8px);
   content: "";
 }
-.market-card-title {
+.market-card-caption {
   position: absolute;
   z-index: 1;
-  inset: .55rem auto auto .55rem;
-  max-width: calc(100% - 1.1rem);
-  padding: .32rem .58rem;
-  border-radius: 7px;
-  background: #fbf8fff2;
-  color: #261c34;
-  font-size: clamp(.85rem, 1.35vw, 1.02rem);
-  font-weight: 700;
-  line-height: 1.25;
-  overflow-wrap: anywhere;
+  inset: 0 0 auto;
+  padding: clamp(.55rem, 1.3vw, 1rem);
+  padding-bottom: 1.65rem;
+  background: linear-gradient(180deg, #100c16f5, #100c16c9 58%, transparent);
+  color: #fff;
+  pointer-events: none;
   opacity: 0;
   transform: translateY(-.2rem);
   transition: opacity .2s ease, transform .24s ease;
 }
-.market-card:focus-within .market-card-title { opacity: 1; transform: none; }
+.market-card-title { font-size: clamp(.85rem, 1.55vw, 1.2rem); font-weight: 750; line-height: 1.2; }
+.market-card-caption p { margin-top: .15rem; color: #eee8f4; font-size: clamp(.74rem, 1.25vw, .95rem); }
+.market-card-title, .market-card-caption p { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.market-card-shortcuts {
+  position: absolute;
+  z-index: 2;
+  inset: auto .55rem .55rem auto;
+  display: flex;
+  gap: .35rem;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .2s ease;
+}
+.market .market-card-shortcuts a {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid #ffffff38;
+  border-radius: 50%;
+  background: #17121eea;
+  color: #fff;
+  font-size: 1.25rem;
+}
+.market .market-card-shortcuts a:hover { background: #38254e; }
+.market-card-enquiry-icon { position: relative; width: 16px; height: 12px; border: 1.5px solid currentColor; border-radius: 3px; }
+.market-card-enquiry-icon::after {
+  position: absolute;
+  inset: auto auto -3px 3px;
+  width: 4px;
+  height: 4px;
+  border: solid currentColor;
+  border-width: 0 0 1.5px 1.5px;
+  background: #17121e;
+  transform: skewY(-35deg);
+  content: "";
+}
+.market-card:focus-within .market-card-caption { opacity: 1; transform: none; }
+.market-card:focus-within .market-card-shortcuts { opacity: 1; pointer-events: auto; }
 .market-card:focus-within .market-card-media::after { opacity: 1; }
 @media (hover: hover) {
-  .market-card:hover .market-card-title { opacity: 1; transform: none; }
+  .market-card:hover .market-card-caption { opacity: 1; transform: none; }
+  .market-card:hover .market-card-shortcuts { opacity: 1; pointer-events: auto; }
   .market-card:hover .market-card-media::after { opacity: 1; }
 }
 @media (hover: none), (max-width: 720px) {
-  .market-card-title { opacity: 1; transform: none; }
+  .market-card-caption { opacity: 1; transform: none; }
+  .market-card-shortcuts { opacity: 1; pointer-events: auto; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .market-card-title { transition: none; transform: none; }
-  .market-card-media::after { transition: none; }
+  .market-card-caption { transition: none; transform: none; }
+  .market-card-media::after, .market-card-shortcuts { transition: none; }
 }
 
 .market main { padding-bottom: 3rem; }

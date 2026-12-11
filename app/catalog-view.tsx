@@ -16,6 +16,7 @@ export function CatalogCards({
     <ul className="market-cards">
       {products.map(product => {
         const category = categoryLookup.get(product.category_id);
+        const productHref = `/products/${product.slug}`;
         const cover = (
           <>
             <div className="market-card-media">
@@ -28,14 +29,24 @@ export function CatalogCards({
                 </div>
               )}
             </div>
-            <h3 className="market-card-title">{product.name}</h3>
+            <div className="market-card-caption">
+              <h3 className="market-card-title">{product.name}</h3>
+              {product.author && <p>{product.author}</p>}
+            </div>
           </>
         );
         return (
           <li key={product.slug} className="market-card" data-category={category?.slug}>
             {isSample ? <div className="market-card-link">{cover}</div> : (
-              <Link href={`/products/${product.slug}`} className="market-card-link">{cover}</Link>
+              <Link href={productHref} className="market-card-link" aria-label={product.name}>{cover}</Link>
             )}
+            {!isSample && <div className="market-card-shortcuts">
+              {product.preview_url && <a href={product.preview_url} target="_blank" rel="noopener noreferrer"
+                aria-label={`Live preview of ${product.name} (opens in new tab)`}><span aria-hidden="true">↗</span></a>}
+              <Link href={`${productHref}#enquiry`} aria-label={`Enquire about ${product.name}`}>
+                <span className="market-card-enquiry-icon" aria-hidden="true" />
+              </Link>
+            </div>}
           </li>
       ); })}
     </ul>
