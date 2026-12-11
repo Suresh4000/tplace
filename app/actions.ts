@@ -1,7 +1,6 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { after } from "next/server";
 import { z } from "zod";
 import { notifyNewEnquiry } from "../lib/enquiry-email";
 import { optionalPreviewUrl, productDetailsSchema } from "../lib/product-details";
@@ -54,7 +53,7 @@ export async function submitEnquiry(slug: string | null, _state: string, form: F
   if (error) return "Your enquiry could not be saved. Try again shortly.";
   if (result === "rate_limited") return "Too many enquiries from this email. Try again later.";
   if (result !== "saved") return "This product is currently unavailable for enquiries.";
-  after(() => notifyNewEnquiry(slug));
+  await notifyNewEnquiry(slug);
   return "saved";
 }
 
