@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SubmitButton } from "./submit-button";
 import { createProduct, updateProductPreview, updateProductStatus } from "../actions";
 import type { InboxParams } from "../../lib/enquiry-inbox";
 import type { privateDatabase } from "../../lib/supabase";
@@ -50,7 +51,7 @@ export async function AdminProducts({ client, params, query }: {
               <label>Category<select name="category_id" required className="field">{categories.data.map(category => <option key={category.id} value={category.id}>{category.name}</option>)}</select></label>
               <label className="sm:col-span-2">Summary<textarea name="summary" required maxLength={1000} className="field" /></label>
               <label className="sm:col-span-2">Live preview URL (optional)<input type="url" name="preview_url" placeholder="https://" maxLength={2048} className="field" /></label>
-              <button className="action justify-self-start">Create draft</button>
+              <SubmitButton pendingLabel="Creating…" className="action justify-self-start">Create draft</SubmitButton>
             </form>
           </details>
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -80,7 +81,7 @@ export async function AdminProducts({ client, params, query }: {
                       disabled={value === "published" && Boolean(product.review_status && product.review_status !== "approved")}>{label}</option>)}
                   </select>
                 </label>
-                <button className="action">Update product status</button>
+                <SubmitButton className="action">Update product status</SubmitButton>
               </form>
               {product.review_status === "pending" && <Link href="/admin?view=sellers" className="admin-text-link">Review this seller listing</Link>}
               <ProductDetailsForm product={product} categories={categories.data} subcategories={subcategories.data} />
@@ -92,7 +93,7 @@ export async function AdminProducts({ client, params, query }: {
                     <label className="min-w-52 flex-1">Preview URL for {product.name}
                       <input type="url" name="preview_url" placeholder="https://" defaultValue={product.preview_url ?? ""} maxLength={2048} className="field" />
                     </label>
-                    <button className="action">Save preview</button>
+                    <SubmitButton className="action">Save preview</SubmitButton>
                   </form>
                   <div className="grid w-full gap-2">
                     {product.screenshots.length > 0 && (

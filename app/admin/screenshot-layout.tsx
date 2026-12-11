@@ -1,17 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { useFormStatus } from "react-dom";
 import { saveScreenshotLayout } from "./screenshot-actions";
+import { SubmitButton } from "./submit-button";
 
 type Screenshot = { id: string; alt_text: string; is_cover: boolean };
-
-function SaveLayout({ changed }: { changed: boolean }) {
-  const { pending } = useFormStatus();
-  return <button className="action justify-self-start" disabled={!changed || pending}>
-    {pending ? "Saving…" : "Save screenshot layout"}
-  </button>;
-}
 
 export function ScreenshotLayout({ productId, screenshots, feedback }: {
   productId: string;
@@ -69,7 +62,7 @@ export function ScreenshotLayout({ productId, screenshots, feedback }: {
           ))}
         </ol>
       </fieldset>
-      <SaveLayout changed={changed} />
+      <SubmitButton className="action justify-self-start" disabled={!changed}>Save screenshot layout</SubmitButton>
     </form>
   );
 }

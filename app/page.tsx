@@ -15,8 +15,8 @@ export const metadata = publicMetadata({
 export default async function Home() {
   const [categories, featured, catalog] = await Promise.all([
     loadCatalogCategories(),
-    loadCatalogProducts({ limit: 3, featured: true }),
-    loadCatalogProducts({ limit: 6, featured: false }),
+    loadCatalogProducts({ limit: 3, featured: true, includeCount: false }),
+    loadCatalogProducts({ limit: 6, featured: false, includeCount: false }),
   ]);
 
   return (

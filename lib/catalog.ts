@@ -62,10 +62,10 @@ export async function loadCatalogSubcategories(): Promise<CatalogSubcategory[]> 
 
 export async function loadCatalogProducts({
   query = "", categoryId, subcategorySlug, pricing, previewOnly,
-  sort = "az", page = 1, limit = catalogPageSize, featured, excludeSlug,
+  sort = "az", page = 1, limit = catalogPageSize, featured, excludeSlug, includeCount = true,
 }: {
   query?: string; categoryId?: string; subcategorySlug?: string; pricing?: "listed" | "enquiry";
-  previewOnly?: boolean; sort?: "az" | "za"; page?: number; limit?: number; featured?: boolean; excludeSlug?: string;
+  previewOnly?: boolean; sort?: "az" | "za"; page?: number; limit?: number; featured?: boolean; excludeSlug?: string; includeCount?: boolean;
 } = {}): Promise<{ products: CatalogProduct[]; count: number; isSample: boolean }> {
   const client = catalogDatabase();
   const start = (page - 1) * limit;
@@ -94,7 +94,7 @@ export async function loadCatalogProducts({
   }
 
   let request = client.from("products")
-    .select("slug,name,summary,author,preview_url,category_id,price_amount,price_currency,product_screenshots(id,alt_text)", { count: "exact" })
+    .select("slug,name,summary,author,preview_url,category_id,price_amount,price_currency,product_screenshots(id,alt_text)", { count: includeCount ? "exact" : undefined })
     .eq("status", "published");
   if (categoryId) request = request.eq("category_id", categoryId);
   if (excludeSlug) request = request.neq("slug", excludeSlug);

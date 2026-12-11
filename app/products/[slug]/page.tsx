@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { cache } from "react";
-import { loadCatalogCategories, loadCatalogProducts } from "../../../lib/catalog";
+import { cache, Suspense } from "react";
+import { loadCatalogCategories, loadCatalogProducts, type CatalogCategory } from "../../../lib/catalog";
 import { productPriceLabel } from "../../../lib/product-details";
 import { publicMetadata } from "../../../lib/site";
 import { publicDatabase } from "../../../lib/supabase";
@@ -16,8 +16,12 @@ const loadProduct = cache(async (slug: string) => {
   const client = publicDatabase();
   if (!client) notFound();
   const { data: product, error } = await client.from("products")
-    .select("id,slug,name,summary,preview_url,category_id,subcategory_slug,description,documentation,changelog,author,version,technologies,included_files,features,supported_formats,license_info,price_amount,price_currency")
-    .eq("slug", slug).eq("status", "published").maybeSingle();
+    .select("slug,name,summary,preview_url,category_id,subcategory_slug,description,documentation,changelog,author,version,technologies,included_files,features,supported_formats,license_info,price_amount,price_currency,product_screenshots(id,alt_text,is_cover)")
+    .eq("slug", slug).eq("status", "published")
+    .order("sort_position", { referencedTable: "product_screenshots", nullsFirst: false })
+    .order("created_at", { referencedTable: "product_screenshots" })
+    .order("id", { referencedTable: "product_screenshots" })
+    .maybeSingle();
   if (error) throw new Error("Could not load product.");
   if (!product) notFound();
   return product;
@@ -26,7 +30,7 @@ const loadProduct = cache(async (slug: string) => {
 type ProductPageProps = { params: Promise<{ slug: string }> };
 
 async function loadRelatedProducts(product: Awaited<ReturnType<typeof loadProduct>>) {
-  const scope = { categoryId: product.category_id, excludeSlug: product.slug, limit: 3 };
+  const scope = { categoryId: product.category_id, excludeSlug: product.slug, limit: 3, includeCount: false };
   if (!product.subcategory_slug) return (await loadCatalogProducts(scope)).products;
 
   const { products: sameSubcategory } = await loadCatalogProducts({ ...scope, subcategorySlug: product.subcategory_slug });
@@ -35,6 +39,20 @@ async function loadRelatedProducts(product: Awaited<ReturnType<typeof loadProduc
   const { products: sameCategory } = await loadCatalogProducts(scope);
   const seen = new Set(sameSubcategory.map(item => item.slug));
   return [...sameSubcategory, ...sameCategory.filter(item => !seen.has(item.slug))].slice(0, scope.limit);
+}
+
+async function RelatedProducts({ product, categories }: {
+  product: Awaited<ReturnType<typeof loadProduct>>;
+  categories: CatalogCategory[];
+}) {
+  const related = await loadRelatedProducts(product);
+  if (!related.length) return null;
+  return (
+    <section className="market-section" aria-labelledby="related-products">
+      <h2 id="related-products">Related products</h2>
+      <CatalogCards products={related} categories={categories} isSample={false} />
+    </section>
+  );
 }
 
 export async function generateMetadata({ params }: ProductPageProps) {
@@ -48,17 +66,13 @@ export async function generateMetadata({ params }: ProductPageProps) {
 }
 
 export default async function Product({ params }: ProductPageProps) {
-  const product = await loadProduct((await params).slug);
-  const client = publicDatabase();
-  if (!client) notFound();
-  const [categories, screenshots, related] = await Promise.all([
+  const { slug } = await params;
+  const [product, categories] = await Promise.all([
+    loadProduct(slug),
     loadCatalogCategories(),
-    client.from("product_screenshots").select("id,alt_text,is_cover").eq("product_id", product.id)
-      .order("sort_position", { nullsFirst: false }).order("created_at").order("id"),
-    loadRelatedProducts(product),
   ]);
-  if (screenshots.error) throw new Error("Could not load product screenshots.");
-  const cover = screenshots.data.find(screenshot => screenshot.is_cover);
+  const screenshots = product.product_screenshots;
+  const cover = screenshots.find(screenshot => screenshot.is_cover);
   const category = categories.find(item => item.id === product.category_id);
   const details: { title: string; items: string[] }[] = [
     { title: "Technologies used", items: product.technologies },
@@ -99,7 +113,7 @@ export default async function Product({ params }: ProductPageProps) {
               </dl>
             </aside>
             <div className="market-product-body">
-              <ScreenshotGallery key={`${product.slug}:${cover?.id ?? ""}`} screenshots={screenshots.data} coverId={cover?.id} />
+              <ScreenshotGallery key={`${product.slug}:${cover?.id ?? ""}`} screenshots={screenshots} coverId={cover?.id} />
               <section id="overview" className="market-panel grid gap-3">
                 <h2>About this product</h2>
                 <p className="whitespace-pre-wrap leading-relaxed">{product.summary}</p>
@@ -129,10 +143,9 @@ export default async function Product({ params }: ProductPageProps) {
             </div>
           </div>
         </article>
-        {related.length > 0 && <section className="market-section" aria-labelledby="related-products">
-          <h2 id="related-products">Related products</h2>
-          <CatalogCards products={related} categories={categories} isSample={false} />
-        </section>}
+        <Suspense fallback={null}>
+          <RelatedProducts product={product} categories={categories} />
+        </Suspense>
       </main>
       <StorefrontFooter />
     </div>

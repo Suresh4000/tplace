@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SubmitButton } from "./submit-button";
 import { randomUUID } from "node:crypto";
 import { enquiryStatuses, inboxHref, inboxPageSize, readInboxFilters, type InboxParams } from "../../lib/enquiry-inbox";
 import { containsPattern } from "../../lib/postgrest-search";
@@ -80,7 +81,7 @@ export async function EnquiryInbox({ client, params }: {
               <label>Status<select name="status" defaultValue={enquiry.status} className="field">
                 {Object.entries(enquiryStatuses).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
               </select></label>
-              <button className="action">Update status</button>
+              <SubmitButton className="action">Update status</SubmitButton>
             </form>
             <section className="mt-2 grid gap-3 border-t border-ink/10 pt-4" aria-labelledby={`notes-${enquiry.id}`}>
               <h4 id={`notes-${enquiry.id}`} className="font-semibold">Internal notes</h4>
@@ -95,7 +96,7 @@ export async function EnquiryInbox({ client, params }: {
                 <input type="hidden" name="noteId" value={randomUUID()} />
                 {filterInputs}
                 <label>New internal note<textarea name="body" required maxLength={4000} rows={2} className="field" /></label>
-                <button className="action justify-self-start">Add note</button>
+                <SubmitButton className="action justify-self-start">Add note</SubmitButton>
               </form>
             </section>
           </article>

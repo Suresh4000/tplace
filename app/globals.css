@@ -246,6 +246,23 @@
 .market .field { background: #faf9fc; border-color: var(--line); color: #211a32; }
 .market-product-title { display: grid; gap: .65rem; }
 .market-product-grid { grid-template-columns: minmax(0, 1fr) minmax(270px, 330px); }
+.admin-submit-button { display: inline-grid; place-items: center; }
+.admin-submit-label, .admin-submit-progress { grid-area: 1 / 1; }
+.admin-submit-label[data-submitting="true"] { visibility: hidden; }
+.admin-submit-button[aria-busy="true"] { cursor: progress; }
+.admin-submit-progress { display: inline-flex; align-items: center; gap: .4rem; white-space: nowrap; }
+.admin-submit-spinner {
+  width: 1em;
+  height: 1em;
+  border: 2px solid currentColor;
+  border-inline-end-color: transparent;
+  border-radius: 50%;
+  animation: admin-submit-spin .75s linear infinite;
+}
+@keyframes admin-submit-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .admin-submit-spinner { animation: none; }
+}
 .market-product-aside { grid-column: 2; grid-row: 1; display: grid; gap: .75rem; position: sticky; top: 1rem; }
 .market-product-body { grid-column: 1; grid-row: 1; display: grid; gap: 1rem; min-width: 0; }
 .market-price { font-size: 1.5rem; font-weight: 750; line-height: 1.2; }

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SubmitButton } from "./submit-button";
 import type { privateDatabase } from "../../lib/supabase";
 import {
   createSellerAccount, deleteSellerAccount, reviewSeller, reviewSellerProduct,
@@ -52,7 +53,7 @@ export async function AdminSellers({ client, feedback }: {
         <label>Shop name<input name="name" required minLength={2} maxLength={100} className="field" /></label>
         <label>Seller email<input name="email" type="email" required maxLength={254} autoComplete="off" className="field" /></label>
         <label>Initial password<input name="password" type="password" required minLength={12} maxLength={72} autoComplete="new-password" className="field" /></label>
-        <button className="action justify-self-start">Create seller</button>
+        <SubmitButton pendingLabel="Creating…" className="action justify-self-start">Create seller</SubmitButton>
       </form>
       <Link href="/seller/login" className="admin-text-link justify-self-start">Seller sign-in</Link>
     </section>
@@ -64,8 +65,8 @@ export async function AdminSellers({ client, feedback }: {
             <strong>{seller.name}</strong>
             <form action={reviewSeller} className="flex flex-wrap gap-2">
               <input type="hidden" name="id" value={seller.id} />
-              <button className="action" name="decision" value="approved">Approve seller</button>
-              <button className="market-outline" name="decision" value="declined">Decline</button>
+              <SubmitButton className="action" name="decision" value="approved">Approve seller</SubmitButton>
+              <SubmitButton className="market-outline" name="decision" value="declined">Decline</SubmitButton>
             </form>
           </li>)}
         </ul>}
@@ -83,8 +84,8 @@ export async function AdminSellers({ client, feedback }: {
             <p className="whitespace-pre-wrap wrap-anywhere">{item.summary}</p>
             <form action={reviewSellerProduct} className="flex flex-wrap gap-2">
               <input type="hidden" name="id" value={item.id} />
-              <button className="action" name="decision" value="approved">Approve and publish</button>
-              <button className="market-outline" name="decision" value="changes_requested">Request changes</button>
+              <SubmitButton className="action" name="decision" value="approved">Approve and publish</SubmitButton>
+              <SubmitButton className="market-outline" name="decision" value="changes_requested">Request changes</SubmitButton>
             </form>
           </li>)}
         </ul>}
@@ -109,19 +110,19 @@ export async function AdminSellers({ client, feedback }: {
                   <form action={updateSellerName} className="grid content-start gap-2">
                     <input type="hidden" name="id" value={seller.id} />
                     <label>Shop name<input className="field" name="name" required minLength={2} maxLength={100} defaultValue={seller.name} /></label>
-                    <button className="action justify-self-start">Save shop name</button>
+                    <SubmitButton className="action justify-self-start">Save shop name</SubmitButton>
                   </form>
                   <form action={updateSellerCredentials} className="grid content-start gap-2">
                     <input type="hidden" name="id" value={seller.id} />
                     <label>Login email<input className="field" name="email" type="email" required maxLength={254} defaultValue={seller.email} /></label>
                     <label>New password (optional)<input className="field" name="password" type="password" minLength={12} maxLength={72} autoComplete="new-password" /></label>
-                    <button className="action justify-self-start">Save login credentials</button>
+                    <SubmitButton className="action justify-self-start">Save login credentials</SubmitButton>
                   </form>
                 </div>
               </details>}
               {(suspended || seller.seller_status === "approved") && <form action={setSellerAccess} className="mt-3">
                 <input type="hidden" name="id" value={seller.id} />
-                <button className="market-outline" name="access" value={suspended ? "approved" : "suspended"}>{suspended ? "Restore access" : "Suspend access"}</button>
+                <SubmitButton className="market-outline" name="access" value={suspended ? "approved" : "suspended"}>{suspended ? "Restore access" : "Suspend access"}</SubmitButton>
               </form>}
               <details className="mt-3">
                 <summary className="cursor-pointer font-semibold text-red-800">Delete seller login</summary>
@@ -129,7 +130,7 @@ export async function AdminSellers({ client, feedback }: {
                   <input type="hidden" name="id" value={seller.id} />
                   <p className="text-sm">Permanently removes the seller’s sign-in. Their listings and enquiries will be kept.</p>
                   <label className="flex items-start gap-2 text-sm"><input className="mt-1" type="checkbox" name="confirm" value="yes" required /> Confirm deletion of this seller login</label>
-                  <button className="action justify-self-start bg-red-800">Delete login</button>
+                  <SubmitButton pendingLabel="Deleting…" className="action justify-self-start bg-red-800">Delete login</SubmitButton>
                 </form>
               </details>
             </li>;

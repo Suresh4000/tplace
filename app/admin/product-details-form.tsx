@@ -1,4 +1,5 @@
 import type { ProductDetails } from "../../lib/product-details";
+import { SubmitButton } from "./submit-button";
 import { updateProductDetails } from "../actions";
 import { CatalogCategoryFields } from "../catalog-category-fields";
 import type { CatalogSubcategory } from "../../lib/catalog";
@@ -56,7 +57,7 @@ export function ProductDetailsForm({ product, categories, subcategories, sellerA
           <input type="checkbox" name="featured" defaultChecked={product.featured} className="mt-1" />
           <span>Feature on the homepage when published</span>
         </label>}
-        <button className="action justify-self-start">Save product details</button>
+        <SubmitButton className="action justify-self-start">Save product details</SubmitButton>
       </form>
     </details>
   );

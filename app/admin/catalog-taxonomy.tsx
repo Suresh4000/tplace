@@ -1,4 +1,5 @@
 import type { CatalogCategory, CatalogSubcategory } from "../../lib/catalog";
+import { SubmitButton } from "./submit-button";
 import { saveCategory, saveSubcategory } from "./taxonomy-actions";
 
 const taxonomyErrors: Record<string, string> = {
@@ -26,7 +27,7 @@ export function CatalogTaxonomy({ categories, subcategories, saved, error }: {
           <h3 id="add-category-heading" className="font-bold">Add category</h3>
           <label>Name<input name="name" required maxLength={100} className="field" /></label>
           <label>URL slug<input name="slug" required maxLength={100} pattern="[a-z0-9]+(-[a-z0-9]+)*" placeholder="e.g. audio-assets" className="field" /></label>
-          <button className="action justify-self-start">Add category</button>
+          <SubmitButton className="action justify-self-start">Add category</SubmitButton>
         </form>
         <form action={saveSubcategory} aria-labelledby="add-subcategory-heading" className="grid content-start gap-3 rounded-xl border border-ink/10 p-4">
           <h3 id="add-subcategory-heading" className="font-bold">Add subcategory</h3>
@@ -38,7 +39,7 @@ export function CatalogTaxonomy({ categories, subcategories, saved, error }: {
           </label>
           <label>Name<input name="name" required maxLength={100} className="field" /></label>
           <label>Filter slug<input name="slug" required maxLength={100} pattern="[a-z0-9]+(-[a-z0-9]+)*" placeholder="e.g. sound-effects" className="field" /></label>
-          <button className="action justify-self-start">Add subcategory</button>
+          <SubmitButton className="action justify-self-start">Add subcategory</SubmitButton>
         </form>
       </div>
       <div className="grid gap-3">
@@ -51,7 +52,7 @@ export function CatalogTaxonomy({ categories, subcategories, saved, error }: {
               <label className="min-w-0 flex-auto">Category name
                 <input key={category.name} name="name" defaultValue={category.name} required maxLength={100} className="field" />
               </label>
-              <button className="action">Save category name</button>
+              <SubmitButton className="action">Save category name</SubmitButton>
             </form>
             <h3 className="mt-5 font-semibold">Subcategories</h3>
             <ul className="mt-2 grid gap-3">
@@ -64,7 +65,7 @@ export function CatalogTaxonomy({ categories, subcategories, saved, error }: {
                     <label className="min-w-0 flex-auto">Name for <span className="break-all">{item.slug}</span>
                       <input key={item.name} name="name" defaultValue={item.name} required maxLength={100} className="field" />
                     </label>
-                    <button className="action">Save subcategory name</button>
+                    <SubmitButton className="action">Save subcategory name</SubmitButton>
                   </form>
                 </li>
               ))}

@@ -16,7 +16,7 @@ export function ScreenshotGallery({ screenshots, coverId }: { screenshots: Scree
     <section className="market-gallery" aria-label="Product screenshots">
       <a className="market-gallery-stage" href={image} target="_blank" rel="noopener noreferrer"
         aria-label={`Open full-size screenshot (new tab): ${selected.alt_text}`}>
-        <img src={image} alt={selected.alt_text} />
+        <img src={image} alt={selected.alt_text} fetchPriority="high" />
       </a>
       <div className="market-gallery-toolbar">
         <p aria-live="polite" aria-atomic="true">{index + 1} of {screenshots.length} · {selected.alt_text}</p>
