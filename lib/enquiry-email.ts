@@ -1,11 +1,12 @@
 import { randomBytes } from "node:crypto";
 import nodemailer from "nodemailer";
+import { siteOrigin } from "./site";
 
-export async function notifyNewEnquiry(productSlug: string) {
+export async function notifyNewEnquiry(productSlug: string | null) {
   const reference = randomBytes(6).toString("hex");
   const sender = process.env.GMAIL_SMTP_USER?.trim();
   const password = process.env.GMAIL_SMTP_APP_PASSWORD?.replace(/\s/g, "");
-  const recipient = process.env.TPLACE_ENQUIRY_EMAIL?.trim();
+  const recipient = process.env.TPLACE_ENQUIRY_EMAIL?.trim() || process.env.TPLACE_ADMIN_EMAIL?.trim();
 
   if (!sender || !password || !recipient) {
     console.warn("tplace enquiry email skipped: Gmail SMTP is not configured.", { reference });
@@ -21,11 +22,16 @@ export async function notifyNewEnquiry(productSlug: string) {
       socketTimeout: 10_000,
     });
 
+    const enquiryType = productSlug === null ? "contact" : "product";
+    const description = productSlug === null
+      ? "A visitor submitted an enquiry through the Contact page."
+      : `A visitor submitted an enquiry for ${productSlug}.`;
+    const inboxUrl = new URL("/admin?view=enquiries", siteOrigin);
     const mail = await transport.sendMail({
       from: { name: "tplace", address: sender },
       to: recipient,
-      subject: `New tplace product enquiry [${reference}]`,
-      text: `A visitor submitted an enquiry for ${productSlug}.\n\nOpen Recent enquiries in the tplace admin dashboard to read it and reply.`,
+      subject: `New tplace ${enquiryType} enquiry [${reference}]`,
+      text: `${description}\n\nOpen the admin inbox to read it and reply:\n${inboxUrl.href}`,
     });
     if (!mail.accepted.length) {
       console.error("tplace enquiry email rejected by SMTP", { reference, messageId: mail.messageId });
@@ -33,9 +39,11 @@ export async function notifyNewEnquiry(productSlug: string) {
     }
     console.info("tplace enquiry email accepted by SMTP", { reference, messageId: mail.messageId });
   } catch (error) {
+    const smtpError = error as { code?: string; responseCode?: number } | null;
     console.error("tplace enquiry email failed", {
       reference,
-      code: (error as { code?: string } | null)?.code ?? "unknown",
+      code: smtpError?.code ?? "unknown",
+      responseCode: smtpError?.responseCode,
     });
   }
 }

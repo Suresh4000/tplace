@@ -54,7 +54,7 @@ export async function submitEnquiry(slug: string | null, _state: string, form: F
   if (error) return "Your enquiry could not be saved. Try again shortly.";
   if (result === "rate_limited") return "Too many enquiries from this email. Try again later.";
   if (result !== "saved") return "This product is currently unavailable for enquiries.";
-  if (slug !== null) after(() => notifyNewEnquiry(slug));
+  after(() => notifyNewEnquiry(slug));
   return "saved";
 }
 
